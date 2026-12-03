@@ -3639,3 +3639,173 @@
     data:
       value: '{{ states(''sensor.multi_eg_buro_temperature'') | float }}'
   mode: single
+- id: '1796194056165'
+  alias: Warnung smlreader liefert falsche oder keine Werte
+  description: Benachrichtigt Stefan, wenn der smlreader ausfällt, keine Updates mehr
+    schickt, eingefrorene Werte liefert (Leistung 15 Min. unverändert) oder unplausible
+    Werte liefert. Sprungprüfung nutzt die kWh-Sensoren des Energie-Dashboards (Netzbezug
+    / Einspeisung). Danach 1 Stunde Pause.
+  triggers:
+  - entity_id:
+    - sensor.smlreaderpower
+    - sensor.smlreadertotalenergyconsumption
+    - sensor.smlreaderlieferung
+    for:
+      minutes: 5
+    id: ausgefallen
+    to:
+    - unavailable
+    - unknown
+    trigger: state
+  - id: keine_updates
+    trigger: template
+    value_template: '{{ states.sensor.smlreaderpower is not none and now() - states.sensor.smlreaderpower.last_reported
+      > timedelta(minutes=10) }}'
+  - trigger: state
+    entity_id: sensor.smlreaderpower
+    not_to:
+    - unavailable
+    - unknown
+    for:
+      minutes: 15
+    id: eingefroren
+  - above: 45000
+    entity_id: sensor.smlreaderpower
+    id: leistung_unplausibel
+    trigger: numeric_state
+  - below: -45000
+    entity_id: sensor.smlreaderpower
+    id: leistung_unplausibel
+    trigger: numeric_state
+  - entity_id: sensor.total_power_energy_delivery
+    id: lieferung_sprung
+    to:
+    trigger: state
+  - entity_id: sensor.smlreadertotalenergyconsumption
+    id: verbrauch_sprung
+    to:
+    trigger: state
+  conditions:
+  - condition: or
+    conditions:
+    - condition: trigger
+      id:
+      - ausgefallen
+      - keine_updates
+      - leistung_unplausibel
+      - eingefroren
+    - condition: template
+      value_template: '{% if trigger.platform == ''state'' and trigger.id in [''lieferung_sprung'',
+        ''verbrauch_sprung''] and trigger.from_state is not none and trigger.to_state
+        is not none and is_number(trigger.from_state.state) and is_number(trigger.to_state.state)
+        %}{% set faktor = 1000 %}{% set limit_w = 25000 if trigger.id == ''lieferung_sprung''
+        else 50000 %}{% set d_wh = (trigger.to_state.state|float - trigger.from_state.state|float)
+        * faktor %}{% set h = [(as_timestamp(trigger.to_state.last_changed) - as_timestamp(trigger.from_state.last_changed))
+        / 3600, 0.0001]|max %}{{ d_wh < 0 or d_wh / h > limit_w }}{% else %}false{%
+        endif %}'
+  actions:
+  - variables:
+      nachricht: '{% if trigger.id == ''ausgefallen'' %}smlreader: {{ trigger.to_state.name
+        }} ist seit 5 Minuten {{ trigger.to_state.state }}.{% elif trigger.id == ''keine_updates''
+        %}smlreader: seit über 10 Minuten keine neuen Werte (letzter Wert {{ states(''sensor.smlreaderpower'')
+        }} W um {{ as_timestamp(states.sensor.smlreaderpower.last_reported) | timestamp_custom(''%H:%M'')
+        }}).{% elif trigger.id == ''eingefroren'' %}smlreader: Leistung seit 15 Minuten
+        unverändert bei {{ trigger.to_state.state }} W – der Leser schickt vermutlich
+        eingefrorene Werte.{% elif trigger.id == ''leistung_unplausibel'' %}smlreader:
+        unplausible Leistung {{ trigger.to_state.state }} W.{% else %}{% set faktor
+        = 1000 %}{% set d_wh = (trigger.to_state.state|float - trigger.from_state.state|float)
+        * faktor %}{% set h = [(as_timestamp(trigger.to_state.last_changed) - as_timestamp(trigger.from_state.last_changed))
+        / 3600, 0.0001]|max %}smlreader: {{ trigger.to_state.name }} unplausibel –
+        {{ trigger.from_state.state }} → {{ trigger.to_state.state }}{% if d_wh <
+        0 %} (Zähler läuft rückwärts){% else %} (entspricht {{ (d_wh / h / 1000) |
+        round(1) }} kW){% endif %}.{% endif %}'
+  - action: script.notify_stefan
+    data:
+      message: '{{ nachricht }}'
+      title: Hinweis
+  - action: notify.persistent_notification
+    data:
+      message: '{{ nachricht }}'
+      title: Hinweis
+  - delay:
+      hours: 1
+  max_exceeded: silent
+  mode: single
+- id: '1796233592680'
+  alias: Warnung Gaszähler liefert falsche oder keine Werte
+  description: Benachrichtigt Stefan, wenn der Gaszähler-Leser (ESPHome gas3) ausfällt,
+    keine Updates mehr schickt, bei laufendem Brenner keine Impulse zählt oder unplausible
+    Sprünge liefert. Rücksprung auf ~0 nach Neustart des ESP gilt als normal. Danach
+    1 Stunde Pause.
+  triggers:
+  - entity_id: sensor.gasverbrauch
+    for:
+      minutes: 5
+    id: ausgefallen
+    to:
+    - unavailable
+    - unknown
+    trigger: state
+  - entity_id: binary_sensor.gas
+    for:
+      minutes: 5
+    id: offline
+    to: 'off'
+    trigger: state
+  - id: keine_updates
+    trigger: template
+    value_template: '{{ states.sensor.gasverbrauch is not none and now() - states.sensor.gasverbrauch.last_reported
+      > timedelta(minutes=10) }}'
+  - id: kein_impuls
+    trigger: template
+    value_template: '{{ is_state(''binary_sensor.boiler_gas'', ''on'') and now() -
+      states.binary_sensor.boiler_gas.last_changed > timedelta(minutes=30) and now()
+      - states.sensor.gasverbrauch.last_changed > timedelta(minutes=30) }}'
+  - entity_id: sensor.gasverbrauch
+    id: sprung
+    to:
+    trigger: state
+  conditions:
+  - condition: or
+    conditions:
+    - condition: trigger
+      id:
+      - ausgefallen
+      - offline
+      - keine_updates
+      - kein_impuls
+    - condition: template
+      value_template: '{% if trigger.id == ''sprung'' and trigger.from_state is not
+        none and trigger.to_state is not none and is_number(trigger.from_state.state)
+        and is_number(trigger.to_state.state) %}{% set f = trigger.from_state.state|float
+        %}{% set t = trigger.to_state.state|float %}{% set h = [(as_timestamp(trigger.to_state.last_changed)
+        - as_timestamp(trigger.from_state.last_changed)) / 3600, 0.0001]|max %}{{
+        (t < f and t > 1) or (t - f) / h > 10 }}{% else %}false{% endif %}'
+  actions:
+  - variables:
+      nachricht: '{% if trigger.id == ''ausgefallen'' %}Gaszähler: {{ trigger.to_state.name
+        }} ist seit 5 Minuten {{ trigger.to_state.state }}.{% elif trigger.id == ''offline''
+        %}Gaszähler: Leser gas3 ist seit 5 Minuten offline.{% elif trigger.id == ''keine_updates''
+        %}Gaszähler: seit über 10 Minuten keine neuen Werte (letzter Wert {{ states(''sensor.gasverbrauch'')
+        }} m³ um {{ as_timestamp(states.sensor.gasverbrauch.last_reported) | timestamp_custom(''%H:%M'')
+        }}).{% elif trigger.id == ''kein_impuls'' %}Gaszähler: Brenner läuft seit
+        über 30 Minuten, aber der Zähler zählt nicht (Stand {{ states(''sensor.gasverbrauch'')
+        }} m³ seit {{ as_timestamp(states.sensor.gasverbrauch.last_changed) | timestamp_custom(''%H:%M'')
+        }}). Sensor am Zähler verrutscht?{% else %}{% set f = trigger.from_state.state|float
+        %}{% set t = trigger.to_state.state|float %}{% set h = [(as_timestamp(trigger.to_state.last_changed)
+        - as_timestamp(trigger.from_state.last_changed)) / 3600, 0.0001]|max %}Gaszähler:
+        unplausibler Wert – {{ trigger.from_state.state }} → {{ trigger.to_state.state
+        }} m³{% if t < f %} (Zähler läuft rückwärts){% else %} (entspricht {{ ((t
+        - f) / h) | round(1) }} m³/h){% endif %}.{% endif %}'
+  - action: script.notify_stefan
+    data:
+      message: '{{ nachricht }}'
+      title: Hinweis
+  - action: notify.persistent_notification
+    data:
+      message: '{{ nachricht }}'
+      title: Hinweis
+  - delay:
+      hours: 1
+  max_exceeded: silent
+  mode: single

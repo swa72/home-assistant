@@ -138,22 +138,25 @@ mqtt:
       state_topic: "homeassistant/sensor/smartmeter/sensor/1/obis/1-0:96.50.1/1/value"
     - name: "SMLReaderDeviceID"
       state_topic: "homeassistant/sensor/smartmeter/sensor/1/obis/1-0:96.1.0/255/value"
-# Zählerstand Bezug      
+# Zählerstand Bezug (OBIS 1.8.0, Rohwert in Wh; Umrechnung in kWh im Template "Total Power Energy")
     - name: "SMLReaderCounter"
       state_topic: "homeassistant/sensor/smartmeter/sensor/1/obis/1-0:1.8.0/255/value"
-      unit_of_measurement: "kWh"
+      unit_of_measurement: "Wh"
       device_class: energy
+# Leistung (OBIS 16.7.0), kommt ca. jede Sekunde; nach 2 Min. ohne Meldung -> nicht verfügbar
     - name: "SMLReaderPower"
       state_topic: "homeassistant/sensor/smartmeter/sensor/1/obis/1-0:16.7.0/255/value"
       unit_of_measurement: "W"
       device_class: power
-# Zählerstand Lieferung      
+      expire_after: 120
+      state_class: measurement
+# Zählerstand Lieferung (OBIS 2.8.0, Rohwert in Wh; Umrechnung in kWh im Template "Total Power Energy Delivery")
     - name: "SMLReaderLieferung"
+      unique_id: smlreader_lieferung
       state_topic: "homeassistant/sensor/smartmeter/sensor/1/obis/1-0:2.8.0/255/value"
-      unit_of_measurement: "kWh"
+      unit_of_measurement: "Wh"
       device_class: energy
       state_class: total_increasing
-
     #
     #
     #
@@ -209,6 +212,7 @@ mqtt:
       unit_of_measurement: "W"
       availability_topic: "evcc/status"
       device_class: power
+      state_class: measurement
 #
 # replaces the old sensor
 #
@@ -360,8 +364,8 @@ influxdb:
       - sensor.solar_dhi
       - sensor.windgeschwindigkeit_10m
       - sensor.windrichtung_10m
-      - sensor.windboeen_10m    
-      - sensor.wintergardenac_return_air_temperature      
+      - sensor.windboeen_10m
+      - sensor.wintergardenac_return_air_temperature
     entity_globs:
       - sensor.shellys_keller*
       - sensor.boiler*
@@ -384,7 +388,7 @@ influxdb:
       - switch.thermostat*
       - climate.*
 
-      
+
 #
 #
 counter:
