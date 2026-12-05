@@ -128,15 +128,18 @@ automation:
                     'sensor.ipadbwipro11_battery',
                     'sensor.iphone_von_anna_2_battery',
                     'sensor.iphone_von_anna_2_battery_2',
-                    'sensor.iphone_von_konstantin_battery',
-                    'sensor.iphone_von_konstantin_battery_2',
                     'sensor.jphone16_battery_2',
                     'sensor.macbook_neo_von_clara_battery',
                     'select.boiler_chimney_sweeper',
                     'select.boiler_reset',
                     'sensor.stefan_waldherr_gmail_com_holiday_end_date',
                     'sensor.tradfri_on_off_switch_battery',
-                    'sensor.stefans_ipad_battery'
+                    'sensor.stefans_ipad_battery',
+                    'sensor.shelly25_og_schlafli_rssi',
+                    'sensor.thermostat_error_code',
+                    'sensor.echo_clara_volume',
+                    'sensor.echo_konstantin_volume',
+                    'sensor.cover_currentposition_sz_links'
                   ])                
                 | selectattr('state', 'in', ['unknown', 'unavailable'])
                 | map(attribute='entity_id') | list | sort }}
