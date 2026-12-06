@@ -1,16 +1,21 @@
 #
 # Configuration | YAML configuration reloading | Reload Template Entities
 #
-- sensor:
-  - unique_id: smlreadertotalenergyconsumption
-    name: Total Power Energy
-    unit_of_measurement: "kWh"
-    device_class: energy
-    state_class: total_increasing
-    state: "{{ ((states('sensor.smlreadercounter') | float) * 0.001) }}"
-    attributes:
-      template: power
-    availability: "{{ has_value('sensor.smlreadercounter') }}"
+# Trigger-basiert: nur einmal pro Minute neu berechnen statt bei jedem
+# MQTT-Wert (~1/s), damit der Recorder nicht ~69.000 Zeilen/Tag schreibt.
+- trigger:
+    - trigger: time_pattern
+      minutes: "/1"
+  sensor:
+    - unique_id: smlreadertotalenergyconsumption
+      name: Total Power Energy
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      state: "{{ ((states('sensor.smlreadercounter') | float) * 0.001) }}"
+      attributes:
+        template: power
+      availability: "{{ has_value('sensor.smlreadercounter') }}"
 
 - sensor:
   - unique_id: smlreadertotalenergydelivery

@@ -44,37 +44,107 @@
   mode: single
 - id: '1609858165994'
   alias: Windfanglicht bei Dunkelheit
-  description: Windfanglicht an, wenn dunkel draußen; aus, wenn es hell wird
-  trigger:
-  - platform: state
-    entity_id: binary_sensor.dunkel_draussen
+  description: Windfanglicht an, wenn dunkel draußen; aus, wenn es hell wird. Fehlgeschlagene
+    Schaltbefehle werden bis zu 20-mal wiederholt; kommt der Shelly nach einem Ausfall
+    wieder online, wird der zur Helligkeit passende Zustand gesetzt.
+  triggers:
+  - entity_id: binary_sensor.dunkel_draussen
     from: 'off'
+    id: dunkel
     to: 'on'
-    id: an
-  - platform: state
-    entity_id: binary_sensor.dunkel_draussen
-    id: aus
+    trigger: state
+  - entity_id: binary_sensor.dunkel_draussen
     from: 'on'
+    id: hell
     to: 'off'
-  condition: []
-  action:
+    trigger: state
+  - entity_id: switch.licht_windfang
+    for:
+      seconds: 30
+    from: unavailable
+    id: wieder_online
+    note: Shelly war offline; 30 s warten, bis die Verbindung stabil ist, dann Sollzustand
+      herstellen.
+    trigger: state
+  conditions: []
+  actions:
   - choose:
     - conditions:
-      - condition: trigger
-        id: an
+      - condition: state
+        entity_id: binary_sensor.dunkel_draussen
+        state: 'on'
       sequence:
-      - service: switch.turn_on
-        target:
-          entity_id: switch.licht_windfang
+      - note: Einschalten wiederholen, bis der Shelly 'an' meldet (max. 20 Versuche,
+          ca. 10 Minuten).
+        repeat:
+          sequence:
+          - action: switch.turn_on
+            continue_on_error: true
+            target:
+              entity_id: switch.licht_windfang
+          - timeout:
+              seconds: 30
+            wait_template: '{{ is_state(''switch.licht_windfang'', ''on'') }}'
+          until:
+          - condition: or
+            conditions:
+            - condition: state
+              entity_id: switch.licht_windfang
+              state: 'on'
+            - condition: template
+              value_template: '{{ repeat.index >= 20 }}'
+      - if:
+        - condition: not
+          conditions:
+          - condition: state
+            entity_id: switch.licht_windfang
+            state: 'on'
+        then:
+        - action: persistent_notification.create
+          data:
+            message: Windfanglicht konnte nach 20 Versuchen nicht eingeschaltet werden
+              (Shelly nicht erreichbar?).
+            notification_id: windfanglicht_fehler
+            title: Windfanglicht
     - conditions:
-      - condition: trigger
-        id: aus
+      - condition: state
+        entity_id: binary_sensor.dunkel_draussen
+        state: 'off'
       sequence:
-      - service: switch.turn_off
-        target:
-          entity_id: switch.licht_windfang
+      - note: Ausschalten wiederholen, bis der Shelly 'aus' meldet (max. 20 Versuche,
+          ca. 10 Minuten).
+        repeat:
+          sequence:
+          - action: switch.turn_off
+            continue_on_error: true
+            target:
+              entity_id: switch.licht_windfang
+          - timeout:
+              seconds: 30
+            wait_template: '{{ is_state(''switch.licht_windfang'', ''off'') }}'
+          until:
+          - condition: or
+            conditions:
+            - condition: state
+              entity_id: switch.licht_windfang
+              state: 'off'
+            - condition: template
+              value_template: '{{ repeat.index >= 20 }}'
+      - if:
+        - condition: not
+          conditions:
+          - condition: state
+            entity_id: switch.licht_windfang
+            state: 'off'
+        then:
+        - action: persistent_notification.create
+          data:
+            message: Windfanglicht konnte nach 20 Versuchen nicht ausgeschaltet werden
+              (Shelly nicht erreichbar?).
+            notification_id: windfanglicht_fehler
+            title: Windfanglicht
     default: []
-  mode: single
+  mode: restart
 - id: '1611495931370'
   alias: Wenn Kellerpumpe Treppe anläuft, dann Zähler erhöhen
   description: ''
