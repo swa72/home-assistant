@@ -3879,3 +3879,96 @@
       hours: 1
   max_exceeded: silent
   mode: single
+- id: '1796921057018'
+  alias: Taster shellyi4-5 (Eingang Esszimmer)
+  description: Tasterbelegung laut Google Sheet "Shellyi4", Blatt Belegung. Pro Taster
+    und Druckart ein Trigger mit ID, die Aktionen stehen im choose-Block.
+  triggers:
+  - id: taster2_kurz
+    options:
+      event_type:
+      - single_push
+    target:
+      entity_id: event.shellyi4_5_input_1
+    trigger: event.received
+  - id: taster3_kurz
+    options:
+      event_type:
+      - single_push
+    target:
+      entity_id: event.shellyi4_5_input_2
+    trigger: event.received
+  - id: taster4_kurz
+    options:
+      event_type:
+      - single_push
+    target:
+      entity_id: event.shellyi4_5_input_3
+    trigger: event.received
+  conditions: []
+  actions:
+  - choose:
+    - alias: 'Taster 2 (links oben) kurz: altekuechespots umschalten'
+      conditions:
+      - condition: trigger
+        id: taster2_kurz
+      sequence:
+      - action: switch.toggle
+        target:
+          entity_id: switch.altekuechespots
+    - alias: 'Taster 3 (rechts unten) kurz: Insel umschalten'
+      conditions:
+      - condition: trigger
+        id: taster3_kurz
+      sequence:
+      - action: switch.toggle
+        target:
+          entity_id: switch.eg_wintergarten_shelly1_insel
+    - alias: 'Taster 4 (rechts oben) kurz: esszimmerspots umschalten'
+      conditions:
+      - condition: trigger
+        id: taster4_kurz
+      sequence:
+      - action: switch.toggle
+        target:
+          entity_id: switch.esszimmerspots
+  max: 10
+  mode: queued
+- id: '1796937993375'
+  alias: Warnung Zählervergleich Netzzähler / Huawei-Zähler
+  description: Vergleicht jeden Morgen den Netzbezug des Vortags von Netzbetreiber-Zähler
+    (smlreader) und Huawei-Smartmeter (DTSU666, über evcc). Warnt, wenn die Abweichung
+    über der Grenze liegt. Grenze anfangs 10 %, nach Einschwingen auf 5 % senken.
+    Tage mit weniger als 5 kWh Bezug werden ignoriert.
+  triggers:
+  - at: 00:05:00
+    trigger: time
+  conditions:
+  - condition: template
+    value_template: '{{ netz_kwh >= mindest_kwh and huawei_kwh >= 0 and ((huawei_kwh
+      - netz_kwh) / netz_kwh * 100) | abs > grenze_prozent }}'
+  actions:
+  - variables:
+      abweichung_prozent: '{{ ((huawei_kwh - netz_kwh) / netz_kwh * 100) | round(1)
+        }}'
+  - variables:
+      nachricht: 'Zählervergleich gestern: Netzzähler {{ netz_kwh | round(1) }} kWh,
+        Huawei-Zähler {{ huawei_kwh | round(1) }} kWh – Abweichung {{ abweichung_prozent
+        }} % (Grenze {{ grenze_prozent }} %). Bitte Wandler und Anschluss des DTSU666
+        prüfen.'
+  - action: script.notify_stefan
+    data:
+      message: '{{ nachricht }}'
+      title: Hinweis
+  - action: notify.persistent_notification
+    data:
+      message: '{{ nachricht }}'
+      title: Hinweis
+  mode: single
+  variables:
+    grenze_prozent: 10
+    huawei_kwh: '{{ state_attr(''sensor.netzbezug_huawei_zahler_taglich'', ''last_period'')
+      | float(-1) }}'
+    mindest_kwh: 5
+    netz_kwh: '{{ state_attr(''sensor.netzbezug_netzzahler_taglich'', ''last_period'')
+      | float(-1) }}'
