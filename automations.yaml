@@ -2772,27 +2772,6 @@
         action: script.turn_on_ac_at_stefans_office
   mode: single
   max: 10
-- id: '1725688670446'
-  alias: Notify, wenn Spuelmaschine fertig
-  description: ''
-  use_blueprint:
-    path: sbyx/notify-or-do-something-when-an-appliance-like-a-dishwasher-or-washing-machine-finishes.yaml
-    input:
-      power_sensor: sensor.shellys_dishwasher_power
-      starting_threshold: 1300
-      starting_hysteresis: 10
-      finishing_threshold: 2
-      actions:
-      - data:
-          title: Hinweis
-          message: Spülmaschine ist fertig seit {{ '{:02}:{:02}'.format(now().hour,
-            now().minute) }}.
-        action: script.notify_people_who_are_present
-      - action: script.alexa_tts_spulmaschine_ist_fertig
-        metadata: {}
-        data: {}
-      pre_actions:
-      - delay: '1'
 - id: '1725891098786'
   alias: Notify, wenn Trockner fertig
   description: Trockner fertig
@@ -3972,3 +3951,104 @@
     mindest_kwh: 5
     netz_kwh: '{{ state_attr(''sensor.netzbezug_netzzahler_taglich'', ''last_period'')
       | float(-1) }}'
+- id: '1797180407693'
+  alias: The Frame – Ordner wechseln
+  description: 'Lädt den in input_select.frame_ordner gewählten Ordner auf den Frame
+    und entfernt danach die übrigen eigenen Fotos. Neue Ordner: Option im Helfer und
+    Eintrag in ''ordner'' ergänzen. Diashow-Intervall bleibt wie am TV eingestellt.'
+  triggers:
+  - entity_id: input_select.frame_ordner
+    not_to:
+    - unavailable
+    - unknown
+    trigger: state
+  actions:
+  - variables:
+      ordner:
+        Kunst:
+          pfad: /media/frame_art
+          matte: none
+        Familie:
+          pfad: /media/frame_family
+          matte: shadowbox_polar
+        Golf:
+          pfad: /media/frame_golf
+          matte: shadowbox_polar
+  - variables:
+      matte: '{{ ordner[trigger.to_state.state].matte | default(''none'') }}'
+      pfad: '{{ ordner[trigger.to_state.state].pfad | default('''') }}'
+  - alias: Unbekannte Auswahl abfangen
+    if:
+    - condition: template
+      value_template: '{{ pfad == '''' }}'
+    then:
+    - action: persistent_notification.create
+      data:
+        message: Für '{{ trigger.to_state.state }}' ist in der Automation kein Ordner
+          hinterlegt.
+        title: The Frame
+    - stop: Kein Ordner hinterlegt
+  - action: samsungtv_smart.art_available
+    alias: Bisherige eigene Fotos merken
+    data:
+      category_id: MY-C0002
+    response_variable: alt
+    target:
+      entity_id: media_player.eg_wohnzimmer_theframelan
+  - action: samsungtv_smart.art_upload_batch
+    alias: Gewählten Ordner hochladen
+    data:
+      folder: '{{ pfad }}'
+      matte_id: '{{ matte }}'
+      skip_unchanged: false
+      throttle: 3
+    response_variable: neu
+    target:
+      entity_id: media_player.eg_wohnzimmer_theframelan
+  - variables:
+      alte_ids: '{{ alt[''media_player.eg_wohnzimmer_theframelan''].artwork | default([])
+        | map(attribute=''content_id'') | list }}'
+      neu_ids: '{{ neu[''media_player.eg_wohnzimmer_theframelan''].uploaded | default([])
+        }}'
+  - alias: Abbrechen, wenn nichts hochgeladen wurde
+    if:
+    - condition: template
+      value_template: '{{ neu_ids | count == 0 }}'
+    then:
+    - action: persistent_notification.create
+      data:
+        message: 'Ordner {{ pfad }}: keine Bilder hochgeladen ({{ neu[''media_player.eg_wohnzimmer_theframelan''].error
+          | default(neu[''media_player.eg_wohnzimmer_theframelan''].note | default(''unbekannter
+          Grund'')) }}). Die bisherigen Bilder bleiben auf dem TV.'
+        title: The Frame
+    - stop: Nichts hochgeladen
+  - action: samsungtv_smart.art_select_image
+    alias: Erstes neues Bild anzeigen
+    continue_on_error: true
+    data:
+      category_id: MY-C0002
+      content_id: '{{ neu_ids | first }}'
+      wake: false
+    target:
+      entity_id: media_player.eg_wohnzimmer_theframelan
+  - alias: Alte Bilder vom TV entfernen
+    repeat:
+      for_each: '{{ alte_ids | reject(''in'', neu_ids) | list }}'
+      sequence:
+      - action: samsungtv_smart.art_delete
+        continue_on_error: true
+        data:
+          content_id: '{{ repeat.item }}'
+        target:
+          entity_id: media_player.eg_wohnzimmer_theframelan
+      - delay:
+          seconds: 1
+  - alias: Galerie-Vorschaubilder aktualisieren
+    action: samsungtv_smart.art_get_thumbnails_batch
+    target:
+      entity_id: media_player.eg_wohnzimmer_theframelan
+    data:
+      personal_only: true
+    continue_on_error: true
+  max: 3
+  mode: queued
