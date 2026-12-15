@@ -4052,3 +4052,79 @@
     continue_on_error: true
   max: 3
   mode: queued
+- id: '1797262878621'
+  alias: 'evcc: Warnung, wenn Auto angesteckt aber kein Fahrzeug zugeordnet'
+  description: 'Abends/nachts (18–06 Uhr): Benachrichtigt Stefan, wenn an Wallbox
+    Garage oder Eingang ein Auto steckt, evcc aber kein Fahrzeug zugeordnet hat (dann
+    greift der Ladeplan nicht). Prüft bei jeder Änderung nach 15 Min. und zusätzlich
+    fest um 21:00.'
+  triggers:
+  - entity_id: binary_sensor.evcc_garage_connected
+    for:
+      minutes: 15
+    id: garage
+    to: 'on'
+    trigger: state
+  - entity_id: select.evcc_garage_vehicle_name
+    for:
+      minutes: 15
+    id: garage
+    to: 'null'
+    trigger: state
+  - entity_id: binary_sensor.evcc_eingang_connected
+    for:
+      minutes: 15
+    id: eingang
+    to: 'on'
+    trigger: state
+  - entity_id: select.evcc_eingang_vehicle_name
+    for:
+      minutes: 15
+    id: eingang
+    to: 'null'
+    trigger: state
+  - at: '21:00:00'
+    id: abendcheck
+    trigger: time
+  conditions:
+  - after: '18:00:00'
+    before: 06:00:00
+    condition: time
+  actions:
+  - alias: Garage prüfen
+    if:
+    - condition: trigger
+      id:
+      - garage
+      - abendcheck
+    - condition: state
+      entity_id: binary_sensor.evcc_garage_connected
+      state: 'on'
+    - condition: state
+      entity_id: select.evcc_garage_vehicle_name
+      state: 'null'
+    then:
+    - action: script.notify_stefan
+      data:
+        message: An der Wallbox Garage steckt ein Auto, aber evcc hat kein Fahrzeug
+          zugeordnet. Der Ladeplan greift so nicht – bitte in evcc das Fahrzeug auswählen.
+        title: 'evcc: Garage ohne Fahrzeug'
+  - alias: Eingang prüfen
+    if:
+    - condition: trigger
+      id:
+      - eingang
+      - abendcheck
+    - condition: state
+      entity_id: binary_sensor.evcc_eingang_connected
+      state: 'on'
+    - condition: state
+      entity_id: select.evcc_eingang_vehicle_name
+      state: 'null'
+    then:
+    - action: script.notify_stefan
+      data:
+        message: An der Wallbox Eingang steckt ein Auto, aber evcc hat kein Fahrzeug
+          zugeordnet. Der Ladeplan greift so nicht – bitte in evcc das Fahrzeug auswählen.
+        title: 'evcc: Eingang ohne Fahrzeug'
+  mode: queued
