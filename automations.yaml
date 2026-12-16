@@ -294,31 +294,31 @@
 - id: '1612710429192'
   alias: Urgent Notify, wenn Freezer im Büro zu lange offen ist
   description: ''
-  trigger:
+  triggers:
   - platform: state
-    entity_id: binary_sensor.eg_freezer
+    entity_id: binary_sensor.buro_eg_kuhlschrank_freezer_door
     to: 'on'
     for: 00:02:00
   - platform: state
-    entity_id: binary_sensor.eg_freezer
+    entity_id: binary_sensor.buro_eg_kuhlschrank_freezer_door
     to: 'on'
     for: 00:04:00
-  condition: []
-  action:
+  conditions: []
+  actions:
   - if:
     - condition: time
       after: 09:00:00
       before: '22:00:00'
     then:
-    - service: script.urgent_notify_people_who_are_present
-      data:
+    - data:
         title: Hinweis
         message: Freezer im Büro ist (zu lange) offen.
+      action: script.urgent_notify_people_who_are_present
     else:
-    - service: script.notify_people_who_are_present
-      data:
+    - data:
         title: Hinweis
         message: Freezer im Büro ist (zu lange) offen.
+      action: script.notify_people_who_are_present
   mode: single
 - id: '1623348230796'
   alias: Wenn 11 Uhr oder 23 Uhr, dann lasse Pool Pumpe laufen
@@ -408,31 +408,6 @@
           title: Heating
           message: Heizungsdruck über 1h unter 1.8 bar.
         action: notify.persistent_notification
-  mode: single
-- id: '1632288672635'
-  alias: Notify, if basement dehumidifier is full
-  description: ''
-  trigger:
-  - platform: state
-    entity_id: sensor.entfeuchter_voll
-    to: 'True'
-    for:
-      hours: 1
-      minutes: 0
-      seconds: 0
-    id: entfeuchtervoll
-  condition: []
-  action:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: entfeuchtervoll
-      sequence:
-      - service: script.notify_parents
-        data: {}
-      - service: script.alexa_tts_entfeuchter_voll
-        data: {}
-    default: []
   mode: single
 - id: '1632543105220'
   alias: Power Save bei Waschmaschine
@@ -1089,11 +1064,11 @@
 - id: '1642611883513'
   alias: 'Notify Stefan of stale entities '
   description: ''
-  trigger:
+  triggers:
   - platform: time_pattern
     minutes: /45
-  condition: []
-  action:
+  conditions: []
+  actions:
   - variables:
       stale: "{{ expand('group.tempsensors')\n   | selectattr('last_changed', 'lt',
         now()-timedelta(seconds=14400)) \n   | map(attribute='entity_id') | join(',
@@ -1102,12 +1077,10 @@
     conditions:
     - condition: template
       value_template: '{{ stale | count > 0 }}'
-    - condition: template
-      value_template: '{{ stale != ''sensor.multi_og_aussen_temperature'' }}'
-  - service: script.notify_stefan
-    data:
+  - data:
       title: Stale Entities Found (no change in 2h)
       message: '{{ stale }}'
+    action: script.notify_stefan
   mode: single
 - id: '1647289595553'
   alias: Stefan DG zu warm
@@ -3534,7 +3507,8 @@
 - id: hk3_remote_temperature_stefan
   alias: HK3 Fernthermostat – Temperatur Stefan einspeisen
   description: Überträgt bei gültigem Sensorwert die Temperatur aus Stefan an HK3,
-    hält den Raumeinfluss auf 1 K und benachrichtigt bei Ausfall oder ungültigem Messwert.
+    hält den Raumeinfluss auf 1 K und benachrichtigt, wenn 5 Minuten lang kein gültiger
+    Messwert kommt.
   triggers:
   - trigger: time_pattern
     seconds: /30
@@ -3542,24 +3516,24 @@
   - trigger: state
     entity_id: sensor.multi_dg_stefan_temperature
     id: sensor_update
+  - trigger: template
+    value_template: '{% set t = states(''sensor.multi_dg_stefan_temperature'') %}{{
+      not is_number(t) or (t | float(-99)) <= -1 or (t | float(-99)) >= 101 }}'
+    for: 00:05:00
+    id: sensor_invalid
   conditions: []
   actions:
   - choose:
     - conditions:
       - condition: trigger
-        id: sensor_update
-      - condition: template
-        value_template: '{% set old = trigger.from_state.state if trigger.from_state
-          is not none else '''' %}{% set new = trigger.to_state.state if trigger.to_state
-          is not none else '''' %}{{ is_number(old) and (old | float > -1) and (old
-          | float < 101) and (not is_number(new) or (new | float <= -1) or (new |
-          float >= 101)) }}'
+        id: sensor_invalid
       sequence:
       - action: script.urgent_notify_stefan
         data:
           title: 'HK3: Temperaturfühler'
-          message: Der Sensor Stefan liefert keinen gültigen Temperaturwert ({{ states('sensor.multi_dg_stefan_temperature')
-            }}). HK3 erhält derzeit keinen aktuellen Fernfühlerwert.
+          message: Der Sensor Stefan liefert seit 5 Minuten keinen gültigen Temperaturwert
+            ({{ states('sensor.multi_dg_stefan_temperature') }}). HK3 erhält derzeit
+            keinen aktuellen Fernfühlerwert.
   - condition: numeric_state
     entity_id: sensor.multi_dg_stefan_temperature
     above: -1
@@ -3624,7 +3598,8 @@
 - id: hk1_remote_temperature_eg_buro
   alias: HK1 Fernthermostat – Temperatur EG-Büro einspeisen
   description: Überträgt bei gültigem Sensorwert die Temperatur aus EG-Büro an HK1,
-    hält den Raumeinfluss auf 1 K und benachrichtigt bei Ausfall oder ungültigem Messwert.
+    hält den Raumeinfluss auf 1 K und benachrichtigt, wenn 5 Minuten lang kein gültiger
+    Messwert kommt.
   triggers:
   - trigger: time_pattern
     seconds: /30
@@ -3632,24 +3607,24 @@
   - trigger: state
     entity_id: sensor.multi_eg_buro_temperature
     id: sensor_update
+  - trigger: template
+    value_template: '{% set t = states(''sensor.multi_eg_buro_temperature'') %}{{
+      not is_number(t) or (t | float(-99)) <= -1 or (t | float(-99)) >= 101 }}'
+    for: 00:05:00
+    id: sensor_invalid
   conditions: []
   actions:
   - choose:
     - conditions:
       - condition: trigger
-        id: sensor_update
-      - condition: template
-        value_template: '{% set old = trigger.from_state.state if trigger.from_state
-          is not none else '''' %}{% set new = trigger.to_state.state if trigger.to_state
-          is not none else '''' %}{{ is_number(old) and (old | float > -1) and (old
-          | float < 101) and (not is_number(new) or (new | float <= -1) or (new |
-          float >= 101)) }}'
+        id: sensor_invalid
       sequence:
       - action: script.urgent_notify_stefan
         data:
           title: 'HK1: Temperaturfühler'
-          message: Der Sensor EG-Büro liefert keinen gültigen Temperaturwert ({{ states('sensor.multi_eg_buro_temperature')
-            }}). HK1 erhält derzeit keinen aktuellen Fernfühlerwert.
+          message: Der Sensor EG-Büro liefert seit 5 Minuten keinen gültigen Temperaturwert
+            ({{ states('sensor.multi_eg_buro_temperature') }}). HK1 erhält derzeit
+            keinen aktuellen Fernfühlerwert.
   - condition: numeric_state
     entity_id: sensor.multi_eg_buro_temperature
     above: -1
@@ -3783,9 +3758,9 @@
 - id: '1796233592680'
   alias: Warnung Gaszähler liefert falsche oder keine Werte
   description: Benachrichtigt Stefan, wenn der Gaszähler-Leser (ESPHome gas3) ausfällt,
-    keine Updates mehr schickt, bei laufendem Brenner keine Impulse zählt oder unplausible
-    Sprünge liefert. Rücksprung auf ~0 nach Neustart des ESP gilt als normal. Danach
-    1 Stunde Pause.
+    keine Daten mehr schickt (Laufzeit-Sensor, da der Zähler nur bei Gasfluss meldet),
+    bei laufendem Brenner keine Impulse zählt oder unplausible Sprünge liefert. Rücksprung
+    auf ~0 nach Neustart des ESP gilt als normal. Danach 1 Stunde Pause.
   triggers:
   - entity_id: sensor.gasverbrauch
     for:
@@ -3803,7 +3778,7 @@
     trigger: state
   - id: keine_updates
     trigger: template
-    value_template: '{{ states.sensor.gasverbrauch is not none and now() - states.sensor.gasverbrauch.last_reported
+    value_template: '{{ states.sensor.gas3_uptime is not none and now() - states.sensor.gas3_uptime.last_reported
       > timedelta(minutes=10) }}'
   - id: kein_impuls
     trigger: template
@@ -3835,11 +3810,12 @@
       nachricht: '{% if trigger.id == ''ausgefallen'' %}Gaszähler: {{ trigger.to_state.name
         }} ist seit 5 Minuten {{ trigger.to_state.state }}.{% elif trigger.id == ''offline''
         %}Gaszähler: Leser gas3 ist seit 5 Minuten offline.{% elif trigger.id == ''keine_updates''
-        %}Gaszähler: seit über 10 Minuten keine neuen Werte (letzter Wert {{ states(''sensor.gasverbrauch'')
-        }} m³ um {{ as_timestamp(states.sensor.gasverbrauch.last_reported) | timestamp_custom(''%H:%M'')
-        }}).{% elif trigger.id == ''kein_impuls'' %}Gaszähler: Brenner läuft seit
-        über 30 Minuten, aber der Zähler zählt nicht (Stand {{ states(''sensor.gasverbrauch'')
-        }} m³ seit {{ as_timestamp(states.sensor.gasverbrauch.last_changed) | timestamp_custom(''%H:%M'')
+        %}Gaszähler: Leser gas3 schickt seit über 10 Minuten keine Daten (zuletzt
+        um {{ as_timestamp(states.sensor.gas3_uptime.last_reported) | timestamp_custom(''%H:%M'')
+        }}, Zählerstand {{ states(''sensor.gasverbrauch'') }} m³).{% elif trigger.id
+        == ''kein_impuls'' %}Gaszähler: Brenner läuft seit über 30 Minuten, aber der
+        Zähler zählt nicht (Stand {{ states(''sensor.gasverbrauch'') }} m³ seit {{
+        as_timestamp(states.sensor.gasverbrauch.last_changed) | timestamp_custom(''%H:%M'')
         }}). Sensor am Zähler verrutscht?{% else %}{% set f = trigger.from_state.state|float
         %}{% set t = trigger.to_state.state|float %}{% set h = [(as_timestamp(trigger.to_state.last_changed)
         - as_timestamp(trigger.from_state.last_changed)) / 3600, 0.0001]|max %}Gaszähler:
@@ -4127,4 +4103,40 @@
         message: An der Wallbox Eingang steckt ein Auto, aber evcc hat kein Fahrzeug
           zugeordnet. Der Ladeplan greift so nicht – bitte in evcc das Fahrzeug auswählen.
         title: 'evcc: Eingang ohne Fahrzeug'
+  mode: queued
+- id: '1797358250930'
+  alias: Warnung Wasserleck Wintergarten
+  description: Schickt Stefan eine kritische Nachricht, wenn der Wassersensor im Wintergarten
+    Wasser erkennt, und eine normale Nachricht, wenn seine Batterie schwach ist.
+  triggers:
+  - entity_id: binary_sensor.wasserleck_wiga
+    id: wasser
+    note: Nur 'to', damit auch ein Wechsel von unavailable auf Wasser erkannt wird.
+    to: 'on'
+    trigger: state
+  - id: batterie
+    target:
+      entity_id: binary_sensor.wasserleck_wiga_low_battery
+    trigger: battery.became_low
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: wasser
+      sequence:
+      - action: script.urgent_notify_stefan
+        data:
+          message: Der Wassersensor im Wintergarten hat Wasser erkannt!
+          title: Wasserleck Wintergarten
+    - conditions:
+      - condition: trigger
+        id: batterie
+      sequence:
+      - action: script.notify_stefan
+        data:
+          message: Die Batterie des Wassersensors im Wintergarten ist schwach ({{
+            states('sensor.wasserleck_wiga_battery') }} %). Bitte wechseln.
+          title: Batterie schwach
+  max: 5
   mode: queued

@@ -14,7 +14,6 @@
       #      - switch.wake_up_thinkpad_t430
       - switch.shellyp_dg_stefan_tisch
       - switch.shellys_silvia
-      - switch.wintergarten
     exclude_entities:
       - climate.hvac_climate_system
       - scene.dg_stefan_dunkel

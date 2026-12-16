@@ -99,7 +99,6 @@ tempsensors:
     - sensor.multi_eg_buro_temperature
     - sensor.multi_keller_gross_temperature
     - sensor.multi_keller_wasch_temperature
-    - sensor.multi_og_aussen_temperature
     - sensor.multi_og_elternbad_temperature
     - sensor.multi_og_kinderbad_temperature
     - sensor.multi_dg_anna_temperature
