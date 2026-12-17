@@ -16,7 +16,7 @@ ogfenster:
   name: Fenster OG
   icon: mdi:window-open
   entities:
-    - binary_sensor.fenster_og_clara
+    - binary_sensor.og_kidsgross_fenster
 
 #
 #
