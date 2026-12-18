@@ -16,6 +16,10 @@
       - switch.shellys_silvia
     exclude_entities:
       - climate.hvac_climate_system
+      # tado Cloud-Thermostate, ersetzt durch die lokalen (*_lokal)
+      - climate.kidsgross
+      - climate.kidsklein
+      - climate.og_elternbad
       - scene.dg_stefan_dunkel
       - scene.dg_stefan_fastdunkel
       - cover.frunk

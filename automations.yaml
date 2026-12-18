@@ -837,49 +837,153 @@
           entity_id: '{{ swaobject }}'
   mode: single
 - id: '1640788626220'
-  alias: Heizung KidsGross Wochentags runterregeln
-  description: Regelt die Heizung Wochentags runter.
+  alias: Heizung KidsGross Zeitplan
+  description: Kompletter Heizplan, ersetzt den tado-Zeitplan. Täglich 5:00 Uhr 22,5
+    °C (Vorheizen für 6 Uhr), Mo-Fr 7:05 Uhr 20 °C und 12 Uhr wieder 22,5 °C, täglich
+    20 Uhr 19 °C. Temperaturen stehen in der ersten Aktion (soll). Nach dem Schalten
+    wird alle 10 Minuten geprüft, ob der Wert übernommen wurde, sonst neu gesendet
+    (max. 1 Stunde), danach Meldung an die Eltern. In der tado-App muss die manuelle
+    Steuerung auf „Bis du den Zeitplan fortsetzt“ stehen.
   triggers:
-  - at: 07:00
+  - at: 05:00:00
+    id: morgens
+    trigger: time
+  - at: 07:05:00
+    id: absenken
+    trigger: time
+  - at: '12:00:00'
+    id: mittags
+    trigger: time
+  - at: '20:00:00'
+    id: nachts
     trigger: time
   conditions:
-  - condition: time
-    weekday:
-    - mon
-    - tue
-    - wed
-    - thu
-    - fri
+  - condition: or
+    conditions:
+    - condition: trigger
+      id:
+      - morgens
+      - nachts
+    - condition: time
+      weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
   actions:
-  - target:
-      entity_id: climate.kidsgross
-    data:
-      time_period: 05:00:00
-      temperature: 20
-    action: tado.set_climate_timer
-  mode: single
+  - variables:
+      soll: '{{ {''morgens'': 22.5, ''absenken'': 20, ''mittags'': 22.5, ''nachts'':
+        19}.get(trigger.id | default('''')) }}'
+  - condition: template
+    value_template: '{{ soll is number }}'
+  - repeat:
+      sequence:
+      - action: climate.set_temperature
+        continue_on_error: true
+        data:
+          temperature: '{{ soll }}'
+        target:
+          entity_id: climate.kidsgross_lokal
+      - delay:
+          minutes: 10
+        note: Geht der Befehl per Funk verloren, springt die Anzeige erst nach einigen
+          Minuten zurück.
+      until:
+      - condition: template
+        value_template: '{{ state_attr(''climate.kidsgross_lokal'', ''temperature'')
+          | float(0) == soll or repeat.index >= 6 }}'
+  - if:
+    - condition: template
+      value_template: '{{ state_attr(''climate.kidsgross_lokal'', ''temperature'')
+        | float(0) != soll }}'
+    then:
+    - variables:
+        nachricht: 'Heizung KidsGross: {{ soll }} °C konnten eine Stunde lang nicht
+          eingestellt werden. Bitte am Thermostat prüfen.'
+    - action: script.notify_parents
+      data:
+        message: '{{ nachricht }}'
+        title: Hinweis
+    - action: notify.persistent_notification
+      data:
+        message: '{{ nachricht }}'
+        title: Hinweis
+  mode: restart
 - id: '1640796447418'
-  alias: Heizung KidsKlein Wochentags runterregeln
-  description: 'Regelt die Heizung Wochentags runter. '
+  alias: Heizung KidsKlein Zeitplan
+  description: Kompletter Heizplan, ersetzt den tado-Zeitplan. Täglich 4:30 Uhr 22
+    °C (Vorheizen für 7 Uhr), Mo-Fr 7:05 Uhr 20 °C und 12 Uhr wieder 22 °C, täglich
+    20 Uhr 19 °C. Temperaturen stehen in der ersten Aktion (soll). Nach dem Schalten
+    wird alle 10 Minuten geprüft, ob der Wert übernommen wurde, sonst neu gesendet
+    (max. 1 Stunde), danach Meldung an die Eltern. In der tado-App muss die manuelle
+    Steuerung auf „Bis du den Zeitplan fortsetzt“ stehen.
   triggers:
-  - at: 07:00
+  - at: 04:30:00
+    id: morgens
+    trigger: time
+  - at: 07:05:00
+    id: absenken
+    trigger: time
+  - at: '12:00:00'
+    id: mittags
+    trigger: time
+  - at: '20:00:00'
+    id: nachts
     trigger: time
   conditions:
-  - condition: time
-    weekday:
-    - mon
-    - tue
-    - wed
-    - thu
-    - fri
+  - condition: or
+    conditions:
+    - condition: trigger
+      id:
+      - morgens
+      - nachts
+    - condition: time
+      weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
   actions:
-  - data:
-      time_period: 05:00:00
-      temperature: 20
-    target:
-      entity_id: climate.kidsklein
-    action: tado.set_climate_timer
-  mode: single
+  - variables:
+      soll: '{{ {''morgens'': 22, ''absenken'': 20, ''mittags'': 22, ''nachts'': 19}.get(trigger.id
+        | default('''')) }}'
+  - condition: template
+    value_template: '{{ soll is number }}'
+  - repeat:
+      sequence:
+      - action: climate.set_temperature
+        continue_on_error: true
+        data:
+          temperature: '{{ soll }}'
+        target:
+          entity_id: climate.kidsklein_lokal
+      - delay:
+          minutes: 10
+        note: Geht der Befehl per Funk verloren, springt die Anzeige erst nach einigen
+          Minuten zurück.
+      until:
+      - condition: template
+        value_template: '{{ state_attr(''climate.kidsklein_lokal'', ''temperature'')
+          | float(0) == soll or repeat.index >= 6 }}'
+  - if:
+    - condition: template
+      value_template: '{{ state_attr(''climate.kidsklein_lokal'', ''temperature'')
+        | float(0) != soll }}'
+    then:
+    - variables:
+        nachricht: 'Heizung KidsKlein: {{ soll }} °C konnten eine Stunde lang nicht
+          eingestellt werden. Bitte am Thermostat prüfen.'
+    - action: script.notify_parents
+      data:
+        message: '{{ nachricht }}'
+        title: Hinweis
+    - action: notify.persistent_notification
+      data:
+        message: '{{ nachricht }}'
+        title: Hinweis
+  mode: restart
 - id: '1641313703802'
   alias: Advanced Heating HC2HC1 v3
   description: Keep flow temp of HC2 below HC1 between 0500 and 2200. Check every
@@ -3862,10 +3966,10 @@
   mode: queued
 - id: '1796937993375'
   alias: Warnung Zählervergleich Netzzähler / Huawei-Zähler
-  description: Vergleicht jeden Morgen den Netzbezug des Vortags von Netzbetreiber-Zähler
+  description: 'Vergleicht jeden Morgen den Netzbezug des Vortags von Netzbetreiber-Zähler
     (smlreader) und Huawei-Smartmeter (DTSU666, über evcc). Warnt, wenn die Abweichung
-    über der Grenze liegt. Grenze anfangs 10 %, nach Einschwingen auf 5 % senken.
-    Tage mit weniger als 5 kWh Bezug werden ignoriert.
+    über 7 % liegt. Normal sind nach der L2-Reparatur ca. 3 % (Woche 11.–16.12.2026:
+    2,6–4,0 %). Tage mit weniger als 5 kWh Bezug werden ignoriert.'
   triggers:
   - at: 00:05:00
     trigger: time
@@ -3892,7 +3996,7 @@
       title: Hinweis
   mode: single
   variables:
-    grenze_prozent: 10
+    grenze_prozent: 7
     huawei_kwh: '{{ state_attr(''sensor.netzbezug_huawei_zahler_taglich'', ''last_period'')
       | float(-1) }}'
     mindest_kwh: 5
@@ -4156,3 +4260,98 @@
       entity_id: select.evcc_haus_mode
   max_exceeded: silent
   mode: single
+- id: '1797491718026'
+  alias: Warnung Heizkörperthermostat nicht erreichbar
+  description: Benachrichtigt die Eltern, wenn ein tado-Thermostat (lokal) seit 1
+    Stunde nicht erreichbar ist. Teilersatz für die Batteriewarnung der tado-Cloud.
+    Kurze Ausfälle werden ignoriert. Fallen mehrere gleichzeitig aus, kommt nur eine
+    Meldung.
+  triggers:
+  - entity_id:
+    - climate.kidsgross_lokal
+    - climate.kidsklein_lokal
+    - climate.og_elternbad_lokal
+    for:
+      hours: 1
+    id: ausgefallen
+    to:
+    - unavailable
+    - unknown
+    trigger: state
+  conditions: []
+  actions:
+  - variables:
+      nachricht: '{% set namen = {''climate.kidsgross_lokal'': ''KidsGross'', ''climate.kidsklein_lokal'':
+        ''KidsKlein'', ''climate.og_elternbad_lokal'': ''OG Elternbad''} %}{% set
+        weg = namen.keys() | reject(''has_value'') | map(''extract'', namen) | list
+        %}{% if weg | count > 1 %}Heizung: Die Thermostate {{ weg | join('', '') }}
+        sind nicht erreichbar. Bitte tado Bridge und Batterien prüfen.{% else %}Heizung:
+        Das Thermostat {{ namen.get(trigger.entity_id, weg | join) }} ist seit einer
+        Stunde nicht erreichbar. Bitte Batterien prüfen.{% endif %}'
+  - action: script.notify_parents
+    data:
+      message: '{{ nachricht }}'
+      title: Hinweis
+  - action: notify.persistent_notification
+    data:
+      message: '{{ nachricht }}'
+      title: Hinweis
+  - delay:
+      minutes: 5
+    note: Verhindert mehrere Meldungen, wenn alle Thermostate gleichzeitig ausfallen.
+  max_exceeded: silent
+  mode: single
+- id: '1797535152879'
+  alias: Heizung OG Elternbad Zeitplan
+  description: Kompletter Heizplan, ersetzt den tado-Zeitplan. Täglich 5:25 Uhr 22
+    °C (Vorheizen für 6 Uhr), 21 Uhr 20 °C. Temperaturen stehen in der ersten Aktion
+    (soll). Nach dem Schalten wird alle 10 Minuten geprüft, ob der Wert übernommen
+    wurde, sonst neu gesendet (max. 1 Stunde), danach Meldung an die Eltern. In der
+    tado-App muss die manuelle Steuerung auf „Bis du den Zeitplan fortsetzt“ stehen.
+  triggers:
+  - at: 05:25:00
+    id: morgens
+    trigger: time
+  - at: '21:00:00'
+    id: nachts
+    trigger: time
+  conditions: []
+  actions:
+  - variables:
+      soll: '{{ {''morgens'': 22, ''nachts'': 20}.get(trigger.id | default(''''))
+        }}'
+  - condition: template
+    value_template: '{{ soll is number }}'
+  - repeat:
+      sequence:
+      - action: climate.set_temperature
+        continue_on_error: true
+        data:
+          temperature: '{{ soll }}'
+        target:
+          entity_id: climate.og_elternbad_lokal
+      - delay:
+          minutes: 10
+        note: Geht der Befehl per Funk verloren, springt die Anzeige erst nach einigen
+          Minuten zurück.
+      until:
+      - condition: template
+        value_template: '{{ state_attr(''climate.og_elternbad_lokal'', ''temperature'')
+          | float(0) == soll or repeat.index >= 6 }}'
+  - if:
+    - condition: template
+      value_template: '{{ state_attr(''climate.og_elternbad_lokal'', ''temperature'')
+        | float(0) != soll }}'
+    then:
+    - variables:
+        nachricht: 'Heizung OG Elternbad: {{ soll }} °C konnten eine Stunde lang nicht
+          eingestellt werden. Bitte am Thermostat prüfen.'
+    - action: script.notify_parents
+      data:
+        message: '{{ nachricht }}'
+        title: Hinweis
+    - action: notify.persistent_notification
+      data:
+        message: '{{ nachricht }}'
+        title: Hinweis
+  mode: restart
