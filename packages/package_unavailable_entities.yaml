@@ -85,7 +85,6 @@ automation:
                 | rejectattr('entity_id', 'contains', 'evcc')
                 | rejectattr('entity_id', 'contains', 'epex_')
                 | rejectattr('entity_id', 'contains', 'disk_elitedesk_samsung')
-                | rejectattr('entity_id', 'contains', 'fritz_box_7490')
                 | rejectattr('entity_id', 'contains', 'storage_elitedesk')
                 | rejectattr('entity_id', 'contains', 'this_device_next')
                 | rejectattr('entity_id', 'contains', 'iphone12_von_konstantin')
@@ -119,25 +118,17 @@ automation:
                 | rejectattr('entity_id', 'contains', 'sleepac')
                 | rejectattr('entity_id', 'contains', '_overheating')
                 | rejectattr('entity_id', 'contains', '_overpowering') 
-                | rejectattr('entity_id', 'search', '^((binary_sensor|sensor|switch)\.boiler_dhw_|switch\.mixer_hc[123]_dhw_priority$)')
                 | rejectattr('entity_id', 'search', '^number\.thermostat_hc[123]_room_(humidity|temperature)_from_remote$')
                 | rejectattr('entity_id', 'in', [
-                    'sensor.annas_ipad_battery',
                     'sensor.annas_macbook_neo_battery',
                     'sensor.apple_watch_von_julia_battery',
                     'sensor.clara_waldherr_battery',
-                    'sensor.ipadbwipro11_battery',
-                    'sensor.iphone_von_anna_2_battery',
-                    'sensor.iphone_von_anna_2_battery_2',
                     'sensor.jphone16_battery_2',
                     'sensor.macbook_neo_von_clara_battery',
                     'select.boiler_chimney_sweeper',
                     'select.boiler_reset',
                     'sensor.stefan_waldherr_gmail_com_holiday_end_date',
                     'sensor.tradfri_on_off_switch_battery',
-                    'sensor.stefans_ipad_battery',
-                    'sensor.shelly25_og_schlafli_rssi',
-                    'sensor.thermostat_error_code',
                     'sensor.echo_clara_volume',
                     'sensor.echo_konstantin_volume',
                     'sensor.cover_currentposition_sz_links'

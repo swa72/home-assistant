@@ -666,54 +666,6 @@ heating_change_offset:
       example: -3
   mode: parallel
   max: 10
-spotify_play_playlist:
-  alias: Spotify play playlist and shuffle
-  sequence:
-  - service: media_player.volume_set
-    data:
-      volume_level: 0.15
-    target:
-      entity_id: media_player.stefans_echo_dot
-  - service: media_player.play_media
-    data:
-      media_content_id: https://open.spotify.com/playlist/37i9dQZF1DXaIrEwuQ3hyy?si=887717bbbc1f46e9
-      media_content_type: playlist
-    target:
-      entity_id: media_player.stefans_echo_dot
-  - service: media_player.shuffle_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      shuffle: true
-  - service: media_player.volume_set
-    data:
-      volume_level: 0.15
-    target:
-      entity_id: media_player.stefans_echo_dot
-  mode: single
-spotify_background_jazz:
-  alias: Spotify background jazz
-  sequence:
-  - service: media_player.volume_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      volume_level: 0.15
-  - service: media_player.play_media
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      media_content_id: https://open.spotify.com/playlist/37i9dQZF1DWV7EzJMK2FUI?si=174a31e15e5242c0
-      media_content_type: playlist
-  - service: media_player.shuffle_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      shuffle: true
-  - service: media_player.media_next_track
-    data:
-      entity_id: media_player.spotify_swa72
-  mode: single
 alexa_doorbell_2:
   alias: Alexa Doorbell
   sequence:
@@ -748,75 +700,6 @@ hecken_waessern:
     data: {}
     target:
       entity_id: switch.hecke
-  mode: single
-spotify_yoga_electronica:
-  alias: Spotify yoga electronica
-  sequence:
-  - service: media_player.volume_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      volume_level: 0.15
-  - service: media_player.play_media
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      media_content_id: https://open.spotify.com/playlist/37i9dQZF1DWYUYYlhkTuEn?si=819fdd46afdf4d51
-      media_content_type: playlist
-  - service: media_player.shuffle_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      shuffle: true
-  - service: media_player.media_next_track
-    data:
-      entity_id: media_player.spotify_swa72
-  mode: single
-spotify_soft_pop_hits:
-  alias: Spotify soft pop hits
-  sequence:
-  - service: media_player.volume_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      volume_level: 0.15
-  - service: media_player.play_media
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      media_content_id: https://open.spotify.com/playlist/37i9dQZF1DWTwnEm1IYyoj?si=6bc1dd54b3864137
-      media_content_type: playlist
-  - service: media_player.shuffle_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      shuffle: true
-  - service: media_player.media_next_track
-    data:
-      entity_id: media_player.spotify_swa72
-  mode: single
-spotify_chill_vibes:
-  alias: Spotify chill vibes
-  sequence:
-  - service: media_player.volume_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      volume_level: 0.15
-  - service: media_player.play_media
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      media_content_id: https://open.spotify.com/playlist/37i9dQZF1DX889U0CL85jj?si=d4165ce8136f4b9e
-      media_content_type: playlist
-  - service: media_player.shuffle_set
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      shuffle: true
-  - service: media_player.media_next_track
-    data:
-      entity_id: media_player.spotify_swa72
   mode: single
 announce_via_cloud:
   alias: Announce via Cloud
@@ -993,35 +876,6 @@ clara_overrule_volume_for_300s:
           minutes: 0
           seconds: 30
           milliseconds: 0
-  mode: single
-  description: ''
-spotify_jazz_bar:
-  alias: Spotify jazz bar
-  sequence:
-  - action: media_player.select_source
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      source: Stefans Echo Dot
-  - target:
-      entity_id: media_player.spotify_swa72
-    data:
-      volume_level: 0.15
-    action: media_player.volume_set
-  - target:
-      entity_id: media_player.spotify_swa72
-    data:
-      media_content_id: https://open.spotify.com/playlist/37i9dQZF1DWXwi9yXPDI9y?si=f17fe2ce00c34af0
-      media_content_type: playlist
-    action: media_player.play_media
-  - target:
-      entity_id: media_player.spotify_swa72
-    data:
-      shuffle: true
-    action: media_player.shuffle_set
-  - data:
-      entity_id: media_player.spotify_swa72
-    action: media_player.media_next_track
   mode: single
   description: ''
 tesla_basic_fast_charge:

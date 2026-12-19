@@ -668,36 +668,6 @@
     default: []
   mode: queued
   max: 10
-- id: '1635933038164'
-  alias: Advanced Rolladen KidsGross
-  description: Rolladensteuerung KidsGross zeitgesteuert Wochentags/Wochenende
-  triggers:
-  - event: sunset
-    offset: 00:30:00
-    id: abends1
-    trigger: sun
-  - at: '19:45'
-    id: abends2
-    trigger: time
-  conditions: []
-  actions:
-  - choose:
-    - conditions:
-      - condition: or
-        conditions:
-        - condition: trigger
-          id: abends1
-        - condition: trigger
-          id: abends2
-      sequence:
-      - data:
-          position: 5
-        target:
-          entity_id: cover.shelly25_og_kidsgross
-        action: cover.set_cover_position
-    default: []
-  mode: queued
-  max: 10
 - id: '1636051529526'
   alias: Send a camera snapshot when motion is detected
   description: ''
@@ -1146,25 +1116,6 @@
     data:
       notification_id: http_login
   mode: single
-- id: '1641663171834'
-  alias: Spotify setup
-  description: ''
-  trigger:
-  - platform: homeassistant
-    event: start
-  condition: []
-  action:
-  - service: media_player.select_source
-    target:
-      entity_id: media_player.spotify_swa72
-    data:
-      source: Stefans Echo Dot
-  - service: logbook.log
-    data:
-      entity_id: automation.spotify_setup
-      message: Changed source to Stefans Echo Dot.
-      name: automation.spotify_setup
-  mode: single
 - id: '1642611883513'
   alias: 'Notify Stefan of stale entities '
   description: ''
@@ -1471,24 +1422,6 @@
     target:
       entity_id: switch.shellys_silvia
   mode: single
-- id: '1656754284656'
-  alias: Rolladen um 1100 runter wenn warm
-  description: ''
-  trigger:
-  - platform: time
-    at: '11:00:00'
-  - platform: time
-    at: '13:00:00'
-  condition:
-  - condition: numeric_state
-    entity_id: sensor.multi_og_schlaf_temperature
-    above: '24'
-  action:
-  - service: scene.turn_on
-    data: {}
-    target:
-      entity_id: scene.schlafzimmer_halbdunkel
-  mode: single
 - id: '1656859295892'
   alias: Wenn ORP unter Schwellwert dann Nachricht an Julia und Stefan
   description: ''
@@ -1757,82 +1690,6 @@
     data: {}
     target:
       entity_id: cover.trunk
-  mode: single
-- id: '1685337090913'
-  alias: DGoffen Button in iOS
-  description: DGoffen Button in iOS
-  trigger:
-  - platform: event
-    event_type: ios.action_fired
-    event_data:
-      actionName: dgoffen
-  condition: []
-  action:
-  - service: script.notify_stefan
-    data:
-      message: dgoffen
-    enabled: false
-  - service: scene.turn_on
-    target:
-      entity_id: scene.dg_stefan_offen
-    metadata: {}
-  mode: single
-- id: '1685337159213'
-  alias: DGvideo Button in iOS
-  description: DGvideo Button in iOS
-  trigger:
-  - platform: event
-    event_type: ios.action_fired
-    event_data:
-      actionName: dgvideo
-  condition: []
-  action:
-  - service: script.notify_stefan
-    data:
-      message: dgvideo
-    enabled: false
-  - service: scene.turn_on
-    target:
-      entity_id: scene.dg_stefan_video
-    metadata: {}
-  mode: single
-- id: '1685337237151'
-  alias: SZmorgens Button in iOS
-  description: SZmorgens Button in iOS
-  trigger:
-  - platform: event
-    event_type: ios.action_fired
-    event_data:
-      actionName: szmorgens
-  condition: []
-  action:
-  - service: script.notify_stefan
-    data:
-      message: szmorgens
-    enabled: false
-  - service: scene.turn_on
-    target:
-      entity_id: scene.schlafzimmer_morgen
-    metadata: {}
-  mode: single
-- id: '1685337304628'
-  alias: SZabends Button in iOS
-  description: SZabends Button in iOS
-  trigger:
-  - platform: event
-    event_type: ios.action_fired
-    event_data:
-      actionName: szabends
-  condition: []
-  action:
-  - service: script.notify_stefan
-    data:
-      message: szabends
-    enabled: false
-  - service: scene.turn_on
-    target:
-      entity_id: scene.sz_luften_nachts
-    metadata: {}
   mode: single
 - id: '1687625943302'
   alias: SZ Klima in der Nacht aus
@@ -2350,38 +2207,6 @@
         entity_id: select.thermostat_hc3_operating_mode
       action: select.select_option
   mode: single
-- id: '1713514008301'
-  alias: Rolladensteuerung Schlafzimmer runter
-  description: Rolladensteuerung Schlafzimmer runter
-  trigger:
-  - platform: sun
-    event: sunset
-    offset: 00:30:00
-    id: abends1
-  - platform: time
-    at: '21:00'
-    id: abends2
-  - platform: homeassistant
-    event: start
-    id: hastart
-  - platform: event
-    event_type:
-    - automation_reloaded
-    id: automation_reloaded
-  condition: []
-  action:
-  - choose:
-    - conditions:
-      - condition: or
-        conditions:
-        - condition: trigger
-          id: abends1
-        - condition: trigger
-          id: abends2
-      sequence:
-      - scene: scene.schlafzimmer_abend_sommer
-    default: []
-  max: 10
 - id: '1713992878476'
   alias: Notify Badge Count
   description: ''
@@ -2432,80 +2257,6 @@
               badge: '{{states(''counter.notification_count'')}}'
   mode: queued
   max: 10
-- id: '1715579133932'
-  alias: Cover adjustment for next day
-  description: ''
-  trigger:
-  - platform: time
-    at: '20:00:00'
-  - platform: state
-    entity_id:
-    - input_boolean.cover_late
-    to: 'on'
-  - platform: state
-    entity_id:
-    - input_boolean.cover_late
-    to: 'off'
-  condition: []
-  action:
-  - if:
-    - condition: state
-      entity_id: input_boolean.cover_late
-      state: 'on'
-    then:
-    - service: input_datetime.set_datetime
-      metadata: {}
-      data_template:
-        entity_id: input_datetime.cover_result
-        time: '{{ states(''input_datetime.cover_weekends'') }}'
-    else:
-    - if:
-      - condition: state
-        entity_id: binary_sensor.workday_sensor_tomorrow
-        state: 'off'
-      then:
-      - service: input_datetime.set_datetime
-        metadata: {}
-        data_template:
-          entity_id: input_datetime.cover_result
-          time: '{{ states(''input_datetime.cover_weekends'') }}'
-      else:
-      - service: input_datetime.set_datetime
-        metadata: {}
-        data_template:
-          entity_id: input_datetime.cover_result
-          time: '{{ states(''input_datetime.cover_weekdays'') }}'
-  mode: single
-- id: '1716793797978'
-  alias: Open covers in the morning
-  description: Relies on cover_result as starting time.
-  triggers:
-  - at: input_datetime.cover_result
-    trigger: time
-  conditions: []
-  actions:
-  - metadata: {}
-    data: {}
-    target:
-      device_id: 366bbf38f1f43e6cabe2a773241066b9
-    action: cover.open_cover
-  - metadata: {}
-    data:
-      position: '{{ states(''sensor.vertical_cover_position_sz_links'') | int }}
-
-        '
-    target:
-      entity_id: cover.shelly25_og_schlafli
-    action: cover.set_cover_position
-  - metadata: {}
-    data:
-      position: '{{ states(''sensor.vertical_cover_position_sz_rechts'') | int }}
-
-        '
-    target:
-      entity_id: cover.shelly25_og_schlafre
-    action: cover.set_cover_position
-  mode: single
 - id: '1718557344765'
   alias: Rasen regelmäßig wässern hinten
   description: ''
@@ -4355,3 +4106,33 @@
         message: '{{ nachricht }}'
         title: Hinweis
   mode: restart
+- id: '1797607586124'
+  alias: Notify, wenn Spülmaschine fertig
+  description: Spülmaschine fertig (Miele-Status program_ended). Nachricht an anwesende
+    Personen; Alexa-Ansage nur 7–22 Uhr.
+  triggers:
+  - entity_id: sensor.wintergarten_spulmaschine
+    not_from:
+    - unavailable
+    - unknown
+    to: program_ended
+    trigger: state
+  conditions: []
+  actions:
+  - action: script.notify_people_who_are_present
+    data:
+      message: Spülmaschine ist fertig seit {{ now().strftime('%H:%M') }}.{% set salz
+        = states('sensor.wintergarten_spulmaschine_salt_level') | float(100) %}{%
+        set klar = states('sensor.wintergarten_spulmaschine_rinse_aid_level') | float(100)
+        %}{% set disk = states('sensor.wintergarten_spulmaschine_powerdisk_level')
+        | float(100) %}{% if salz <= 10 %} Salz nachfüllen.{% endif %}{% if klar <=
+        10 %} Klarspüler nachfüllen.{% endif %}{% if disk <= 10 %} PowerDisk tauschen.{%
+        endif %}
+      title: Hinweis
+  - if:
+    - after: 07:00:00
+      before: '22:00:00'
+      condition: time
+    then:
+    - action: script.alexa_tts_spulmaschine_ist_fertig
+  mode: single
