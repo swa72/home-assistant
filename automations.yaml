@@ -4136,3 +4136,35 @@
     then:
     - action: script.alexa_tts_spulmaschine_ist_fertig
   mode: single
+- id: '1797701133454'
+  alias: Schreibtisch an, wenn T14 im DG online
+  description: 'Schaltet den Schreibtisch im DG ein, sobald das ThinkPad T14 im Dachgeschoss
+    entsperrt wird (HASS.Agent, sofort) oder sich per WLAN am Fritz-Repeater DG anmeldet
+    (Fritzbox, als Rückfallebene). Ob das T14 im DG ist, wird über den zuletzt bekannten
+    WLAN-Zugangspunkt (connected_to) geprüft. Das HP-USB-Dock wird nicht mehr ausgewertet:
+    Es ist ohne Tisch-Strom aus, und die Fritzbox meldet es nie ab.'
+  triggers:
+  - entity_id: sensor.t14_t14_sessionstate
+    to: Unlocked
+    trigger: state
+  - entity_id: device_tracker.t14
+    to: home
+    trigger: state
+  - attribute: connected_to
+    entity_id: device_tracker.t14
+    to: fritz-repeater-DG
+    trigger: state
+  conditions:
+  - attribute: connected_to
+    condition: state
+    entity_id: device_tracker.t14
+    state: fritz-repeater-DG
+  - condition: state
+    entity_id: switch.shellyp_dg_stefan_tisch
+    state: 'off'
+  actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.shellyp_dg_stefan_tisch
+  max_exceeded: silent
+  mode: single
