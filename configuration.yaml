@@ -300,7 +300,7 @@ recorder:
       - sensor.tesla_wall_connector_grid_voltage
       - sensor.memory_use_percent
       # - sensor.silvia_power_avg
-      - sensor.shellys_silvia_power
+      - sensor.silvia_power
       # - sensor.smlreadertotalenergyconsumption
       - sensor.espresense_esppkidsgross_espresense_esppkidsgross_free_mem
       - sensor.espresense_esppkidsgross_espresense_esppkidsgross_uptime

@@ -3,50 +3,9 @@
 #
 - filter:
     include_domains:
-      - cover
-      - person
-      - scenes
-      - climate
+      - scene
     include_entities:
-      #      - script.haustur_offnen
-      #- script.haustuer
-      # - script.buro
-      #      - switch.wake_up_thinkpad_t430
       - switch.shellyp_dg_stefan_tisch
-      - switch.shellys_silvia
-    exclude_entities:
-      - climate.hvac_climate_system
-      # tado Cloud-Thermostate, ersetzt durch die lokalen (*_lokal)
-      - climate.kidsgross
-      - climate.kidsklein
-      - climate.og_elternbad
-      - cover.frunk
-      - cover.trunk
-      - cover.windows
-      - cover.charger_door
   entity_config:
-#    cover.eltern_schlafzimmer:
-#      name: Schlafzimmer
-    cover.garage_door:
-      name: Garagentor
-    cover.haustuer:
-      name: Haustür
-    cover.shelly25_dg_anna_rolladen:
-      name: Anna Rolladen
-    switch.shellys_silvia:
-      name: Silvia
-    # switch.wake_up_thinkpad_t430:
-    # # siri does not understand "thinkpad" :-/
-    # name: Notebook
     switch.shellyp_dg_stefan_tisch:
       name: Schreibtisch
-    climate.roofac:
-      name: Klimaanlage
-    climate.sleepac:
-      name: Klimaanlage
-    # script.buro:
-      # name: Büro
-    cover.shelly25_og_kidsgross:
-      name: Konstantin Rolladen
-#    script.haustuer:
-#      name: Haustür

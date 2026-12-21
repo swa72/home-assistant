@@ -1420,7 +1420,7 @@
   - data: {}
     action: switch.turn_on
     target:
-      entity_id: switch.shellys_silvia
+      entity_id: switch.silvia
   mode: single
 - id: '1656859295892'
   alias: Wenn ORP unter Schwellwert dann Nachricht an Julia und Stefan
@@ -1470,9 +1470,9 @@
   alias: Silvia Running Or Not
   description: On iff Silvia has recently started, or power greater zero and either
     HA restarted or automation reloaded.
-  trigger:
+  triggers:
   - platform: numeric_state
-    entity_id: sensor.shellys_silvia_power
+    entity_id: sensor.silvia_power
     for:
       hours: 0
       minutes: 5
@@ -1481,7 +1481,7 @@
     id: silvia_on_for_min
   - platform: state
     entity_id:
-    - sensor.shellys_silvia_power
+    - sensor.silvia_power
     to: '0.0'
     id: silvia_turned_off
   - platform: homeassistant
@@ -1493,96 +1493,96 @@
       domain: automation
       service: reload
     id: automation_reload
-  condition: []
-  action:
+  conditions: []
+  actions:
   - choose:
     - conditions:
       - condition: trigger
         id: silvia_on_for_min
       sequence:
-      - service: input_boolean.turn_on
-        data: {}
+      - data: {}
         target:
           entity_id: input_boolean.silvia_running
+        action: input_boolean.turn_on
     - conditions:
       - condition: trigger
         id: ha_started
       sequence:
       - if:
         - condition: numeric_state
-          entity_id: sensor.shellys_silvia_power
+          entity_id: sensor.silvia_power
           above: 0
         - condition: numeric_state
-          entity_id: sensor.shellys_silvia_power
+          entity_id: sensor.silvia_power
           below: 200
         then:
-        - service: input_boolean.turn_on
-          data: {}
+        - data: {}
           target:
             entity_id: input_boolean.silvia_running
+          action: input_boolean.turn_on
         else:
-        - service: input_boolean.turn_off
-          data: {}
+        - data: {}
           target:
             entity_id: input_boolean.silvia_running
+          action: input_boolean.turn_off
     - conditions:
       - condition: trigger
         id: automation_reload
       sequence:
       - if:
         - condition: numeric_state
-          entity_id: sensor.shellys_silvia_power
+          entity_id: sensor.silvia_power
           above: 0
         - condition: numeric_state
-          entity_id: sensor.shellys_silvia_power
+          entity_id: sensor.silvia_power
           below: 200
         then:
-        - service: input_boolean.turn_on
-          data: {}
+        - data: {}
           target:
             entity_id: input_boolean.silvia_running
+          action: input_boolean.turn_on
         else:
-        - service: input_boolean.turn_off
-          data: {}
+        - data: {}
           target:
             entity_id: input_boolean.silvia_running
+          action: input_boolean.turn_off
     - conditions:
       - condition: trigger
         id: silvia_turned_off
       sequence:
-      - service: input_boolean.turn_off
-        data: {}
+      - data: {}
         target:
           entity_id: input_boolean.silvia_running
+        action: input_boolean.turn_off
   mode: single
 - id: '1665476596754'
   alias: Silvia counter
   description: ''
-  trigger:
+  triggers:
   - platform: numeric_state
-    entity_id: sensor.shellys_silvia_power
+    entity_id: sensor.silvia_power
     for:
       hours: 0
       minutes: 0
       seconds: 12
     above: '400'
-  condition: []
-  action:
+  conditions: []
+  actions:
   - if:
     - condition: state
       entity_id: input_boolean.silvia_running
       state: 'on'
     then:
-    - service: counter.increment
-      data: {}
+    - data: {}
       target:
         entity_id: counter.silvia
+      action: counter.increment
     else:
-    - service: script.notify_stefan
-      data:
+    - data:
         title: Hinweis
         message: Counter Silvia not increased
       enabled: false
+      action: script.notify_stefan
   mode: single
 - id: '1671871958843'
   alias: Notify, wenn 2000 Uhr und Tesla weniger als 100km
@@ -2016,7 +2016,7 @@
 - id: '1713470741508'
   alias: Stefan Away
   description: ''
-  trigger:
+  triggers:
   - platform: state
     entity_id:
     - input_boolean.stefan_away
@@ -2027,58 +2027,58 @@
     - input_boolean.stefan_away
     from: 'off'
     to: 'on'
-  condition: []
-  action:
+  conditions: []
+  actions:
   - if:
     - condition: state
       entity_id: input_boolean.stefan_away
       state: 'on'
     then:
-    - service: notify.persistent_notification
-      metadata: {}
+    - metadata: {}
       data:
         message: Stefan ist abwesend.
-    - service: automation.turn_off
-      metadata: {}
+      action: notify.persistent_notification
+    - metadata: {}
       data:
         stop_actions: true
       target:
         entity_id: automation.kalender_schreibtisch
-    - service: automation.turn_off
-      metadata: {}
+      action: automation.turn_off
+    - metadata: {}
       data:
         stop_actions: true
       target:
         entity_id: automation.kalender_silvia
-    - service: switch.turn_off
-      metadata: {}
+      action: automation.turn_off
+    - metadata: {}
       data: {}
       target:
-        entity_id: switch.shellys_silvia
-    - service: switch.turn_off
-      metadata: {}
+        entity_id: switch.silvia
+      action: switch.turn_off
+    - metadata: {}
       data: {}
       target:
         entity_id: switch.shellyp_dg_stefan_tisch
+      action: switch.turn_off
   - if:
     - condition: state
       entity_id: input_boolean.stefan_away
       state: 'off'
     then:
-    - service: notify.persistent_notification
-      metadata: {}
+    - metadata: {}
       data:
         message: Stefan ist anwesend.
-    - service: automation.turn_on
-      metadata: {}
+      action: notify.persistent_notification
+    - metadata: {}
       data: {}
       target:
         entity_id: automation.kalender_schreibtisch
-    - service: automation.turn_on
-      metadata: {}
+      action: automation.turn_on
+    - metadata: {}
       data: {}
       target:
         entity_id: automation.kalender_silvia
+      action: automation.turn_on
   mode: single
 - id: '1713471830418'
   alias: Family away
@@ -2594,7 +2594,7 @@
 - id: '1726120333516'
   alias: Kalender Silvia
   description: ''
-  trigger:
+  triggers:
   - platform: state
     entity_id: calendar.ha_silvia
     to: 'on'
@@ -2603,22 +2603,22 @@
     entity_id: calendar.ha_silvia
     id: aus
     to: 'off'
-  condition: []
-  action:
+  conditions: []
+  actions:
   - choose:
     - conditions:
       - condition: trigger
         id: an
       sequence:
       - target:
-          entity_id: switch.shellys_silvia
+          entity_id: switch.silvia
         action: switch.turn_on
     - conditions:
       - condition: trigger
         id: aus
       sequence:
       - target:
-          entity_id: switch.shellys_silvia
+          entity_id: switch.silvia
         action: switch.turn_off
     default: []
   mode: single
@@ -3689,23 +3689,23 @@
   conditions: []
   actions:
   - choose:
-    - alias: 'Taster 2 (links oben) kurz: altekuechespots umschalten'
+    - alias: 'Taster 2 (links oben) kurz: Leseecke umschalten'
       conditions:
       - condition: trigger
         id: taster2_kurz
       sequence:
       - action: switch.toggle
         target:
-          entity_id: switch.altekuechespots
-    - alias: 'Taster 3 (rechts unten) kurz: Insel umschalten'
+          entity_id: switch.leseecke
+    - alias: 'Taster 3 (rechts unten) kurz: Griffleiste umschalten'
       conditions:
       - condition: trigger
         id: taster3_kurz
       sequence:
       - action: switch.toggle
         target:
-          entity_id: switch.eg_wintergarten_shelly1_insel
-    - alias: 'Taster 4 (rechts oben) kurz: esszimmerspots umschalten'
+          entity_id: switch.griffleiste
+    - alias: 'Taster 4 (rechts oben) kurz: Esszimmerspots umschalten'
       conditions:
       - condition: trigger
         id: taster4_kurz
