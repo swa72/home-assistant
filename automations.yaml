@@ -4169,3 +4169,43 @@
       entity_id: switch.shellyp_dg_stefan_tisch
   max_exceeded: silent
   mode: single
+- id: '1797969948194'
+  alias: HK2 Sollwert nach Stromausfall wiederherstellen
+  description: Nach einem Stromausfall verliert der RC300 den temporären HK2-Raumsollwert
+    (automode = -1) und regelt auf einen alten Wert (21 °C, Vorfall 22.12.2026). Prüft
+    alle 15 min und setzt den aktiven Sollwert wieder auf den Komfortwert. Greift
+    nur bei Betriebsart auto + Komfort; manuelle temporäre Sollwerte bleiben unberührt.
+  triggers:
+  - minutes: /15
+    trigger: time_pattern
+  conditions:
+  - condition: state
+    entity_id: select.thermostat_hc2_operating_mode
+    state: auto
+  - condition: state
+    entity_id: sensor.thermostat_hc2_mode_type
+    for:
+      minutes: 2
+    state: comfort
+  - below: 0
+    condition: numeric_state
+    entity_id: number.thermostat_hc2_temporary_set_temperature_automode
+  - above: 15
+    below: 25
+    condition: numeric_state
+    entity_id: number.thermostat_hc2_comfort_temperature
+  - condition: or
+    conditions:
+    - below: number.thermostat_hc2_comfort_temperature
+      condition: numeric_state
+      entity_id: number.thermostat_hc2_selected_room_temperature
+    - above: number.thermostat_hc2_comfort_temperature
+      condition: numeric_state
+      entity_id: number.thermostat_hc2_selected_room_temperature
+  actions:
+  - action: number.set_value
+    data:
+      value: '{{ states(''number.thermostat_hc2_comfort_temperature'') | float }}'
+    target:
+      entity_id: number.thermostat_hc2_selected_room_temperature
+  mode: single

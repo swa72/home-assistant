@@ -119,15 +119,6 @@ template: !include_dir_merge_list templates/
 ios: !include ios.yaml
 
 #
-# for creating reminders in apple reminders
-#
-calendar:
-  - platform: caldav
-    url: https://caldav.icloud.com/
-    username: !secret icloud_name
-    password: !secret icloud_specific_password
-
-#
 # power meter
 #
 # reload in HA with "manually created mqtt entities", see also customize.yaml

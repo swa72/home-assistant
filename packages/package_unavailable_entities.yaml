@@ -8,12 +8,12 @@
 #REQUIRED - List of disabled device entities
 command_line:
   sensor:
-      name: Disabled Device Entities
-      unique_id: disabled_device_entities
-      json_attributes:
-        - entities
-      value_template: "{{ value_json.entities | length }}"
-      command: 'jq ''.data.entities |= map(select(.disabled_by? != null) | {entity_id: .entity_id}) | del(.data.deleted_entities) | flatten | .[3]'' < .storage/core.entity_registry'
+    name: Disabled Device Entities
+    unique_id: disabled_device_entities
+    json_attributes:
+      - entities
+    value_template: "{{ value_json.entities | length }}"
+    command: 'jq ''.data.entities |= map(select(.disabled_by? != null) | {entity_id: .entity_id}) | del(.data.deleted_entities) | flatten | .[3]'' < .storage/core.entity_registry'
 
 #REQUIRED - Count of unavailable entities
 template:
@@ -29,10 +29,25 @@ template:
 #REQUIRED - Group of individually ignored entities
 group:
   ignored_entities:
-    entities: []
+    entities:
+    # EMS-ESP: Werte kommen nur selten an (Stand 22.12.2026)
+      - binary_sensor.boiler_dhw_active
+      - binary_sensor.boiler_dhw_charging
+      - binary_sensor.boiler_dhw_recharging
+      - binary_sensor.boiler_dhw_temperature_ok
+      - sensor.boiler_dhw_active_time
+      - sensor.boiler_dhw_current_tap_water_flow
+      - sensor.boiler_dhw_set_temperature
+      - sensor.boiler_dhw_starts
+      - sensor.boiler_dhw_type
+      - sensor.thermostat_error_code
+      - switch.boiler_dhw_disinfecting
+      - switch.boiler_dhw_one_time_charging
+      - switch.mixer_hc1_dhw_priority
+      - switch.mixer_hc2_dhw_priority
+      - switch.mixer_hc3_dhw_priority
 #      - binary_sensor.boiler_dhw_active
 #      - binary_sensor.boiler_dhw_charging
-      
 #REQUIRED - Create and update the monitored entities group. Updates once per minute.
 automation:
   - id: update_unavailable_entities_group
@@ -109,6 +124,8 @@ automation:
                 | rejectattr('entity_id', 'in', excluded.entities)
                 | rejectattr('entity_id', 'contains', '_internet_access')
                 | rejectattr('entity_id', 'in', integration_entities('icloud') | select('search', '_battery') | list)
+                | rejectattr('entity_id', 'in', integration_entities('icloud') | select('search', '_(altitude|last_located|location_accuracy|location_type)$') | list)
+                | rejectattr('entity_id', 'search', '_solar_calculation$')
                 | rejectattr('entity_id', 'search', '^sensor\.shelly.*_(energy|power)$')    
                 | rejectattr('entity_id', 'contains', 'vertical_climate_debug')
                 | rejectattr('entity_id', 'search', '_next_(alarm|reminder|timer)(_[0-9]+)?$')
@@ -137,7 +154,7 @@ automation:
                 | selectattr('state', 'in', ['unknown', 'unavailable'])
                 | map(attribute='entity_id') | list | sort }}
 
-  #OPTIONAL - Example notfication automation to demonstrate how you can utilize this sensor. (See example folder for more.)
+#OPTIONAL - Example notfication automation to demonstrate how you can utilize this sensor. (See example folder for more.)
   - id: unavailable_entities_notification
     alias: "Unavailable Entities Notification"
     description: "Create persistent notification if unavailable entities, dismiss if none."
@@ -146,7 +163,7 @@ automation:
       - trigger: state
         entity_id: group.unavailable_entities
         attribute: entity_id
-        to: ~
+        to:
         for: 5 # throttle triggers and prevent blank notifications
     conditions:
       - condition: template
