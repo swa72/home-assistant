@@ -126,7 +126,7 @@ automation:
                 | rejectattr('entity_id', 'in', integration_entities('icloud') | select('search', '_battery') | list)
                 | rejectattr('entity_id', 'in', integration_entities('icloud') | select('search', '_(altitude|last_located|location_accuracy|location_type)$') | list)
                 | rejectattr('entity_id', 'search', '_solar_calculation$')
-                | rejectattr('entity_id', 'search', '^sensor\.shelly.*_(energy|power)$')    
+                | rejectattr('entity_id', 'in', integration_entities('shelly') | select('search', '_(energy|power)$') | list)
                 | rejectattr('entity_id', 'contains', 'vertical_climate_debug')
                 | rejectattr('entity_id', 'search', '_next_(alarm|reminder|timer)(_[0-9]+)?$')
                 | rejectattr('entity_id', 'search', '_(cloud_escalation|manual_override)_end_time$')

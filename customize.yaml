@@ -12,13 +12,13 @@ group.tueren:
   device_class: door
 group.oeffnungen:
   device_class: opening
-switch.eg_flur_licht:
+switch.flur:
   icon: mdi:ceiling-light
-switch.kellerabgang_licht:
+switch.kellerabgang:
   icon: mdi:ceiling-light
-switch.licht_aussen:
+switch.aussenlicht:
   icon: mdi:outdoor-lamp
-switch.licht_windfang:
+switch.windfang:
   icon: mdi:spotlight-beam
 # switch.shellys_eg_wiga_tvreceiver_internet_access:
   # icon: mdi:television

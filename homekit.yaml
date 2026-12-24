@@ -5,7 +5,7 @@
     include_domains:
       - scene
     include_entities:
-      - switch.shellyp_dg_stefan_tisch
+      - switch.schreibtisch
   entity_config:
-    switch.shellyp_dg_stefan_tisch:
+    switch.schreibtisch:
       name: Schreibtisch

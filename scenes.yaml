@@ -1,19 +1,19 @@
 - id: '1624801840793'
   name: SZ Sommerabend
   entities:
-    cover.shelly25_og_schlafli:
+    cover.rollladen_elternschlaf_links:
       current_position: 15
       device_class: shutter
       friendly_name: shelly25_og_schlafli
       supported_features: 15
       state: open
-    cover.shelly25_og_schlafre:
+    cover.rollladen_elternschlaf_rechts:
       current_position: 3
       device_class: shutter
       friendly_name: shelly25_og_schlafre
       supported_features: 15
       state: open
-    cover.shelly25_og_elternbad:
+    cover.rollladen_elternbad:
       current_position: 0
       device_class: shutter
       friendly_name: shelly25_og_elternbad
@@ -22,19 +22,19 @@
 - id: '1625813386483'
   name: SZ Morgen
   entities:
-    cover.shelly25_og_schlafli:
+    cover.rollladen_elternschlaf_links:
       current_position: 100
       friendly_name: shelly25_og_schlafli
       supported_features: 15
       device_class: shutter
       state: open
-    cover.shelly25_og_schlafre:
+    cover.rollladen_elternschlaf_rechts:
       current_position: 100
       friendly_name: shelly25_og_schlafre
       supported_features: 15
       device_class: shutter
       state: open
-    cover.shelly25_og_elternbad:
+    cover.rollladen_elternbad:
       current_position: 100
       friendly_name: shelly25_og_elternbad
       supported_features: 15
@@ -43,21 +43,118 @@
 - id: '1627366926668'
   name: SZ Halbdunkel
   entities:
-    cover.shelly25_og_schlafli:
+    cover.rollladen_elternschlaf_links:
       current_position: 70
       friendly_name: shelly25_og_schlafli
       supported_features: 15
       device_class: shutter
       state: open
-    cover.shelly25_og_schlafre:
+    cover.rollladen_elternschlaf_rechts:
       current_position: 70
       friendly_name: shelly25_og_schlafre
       supported_features: 15
       device_class: shutter
       state: open
-    cover.shelly25_og_elternbad:
+    cover.rollladen_elternbad:
       current_position: 70
       friendly_name: shelly25_og_elternbad
       supported_features: 15
       device_class: shutter
       state: open
+- id: fruehstueck
+  name: Frühstück
+  entities:
+    light.esstisch:
+      brightness: 102
+      state: 'on'
+    switch.griffleiste:
+      state: 'on'
+    switch.oberschrank:
+      state: 'on'
+    media_player.stefans_echo_dot:
+      state: playing
+      volume_level: 0.15
+      media_content_type: custom
+      media_content_id: spiele SWR3
+  icon: mdi:coffee
+  metadata:
+    light.esstisch:
+      entity_only: true
+    switch.griffleiste:
+      entity_only: true
+    switch.oberschrank:
+      entity_only: true
+    media_player.stefans_echo_dot:
+      entity_only: true
+- id: allesaus
+  name: Nachtruhe
+  entities:
+    light.esstisch:
+      state: 'off'
+    media_player.stefans_echo_dot:
+      state: idle
+    switch.esszimmerspots:
+      state: 'off'
+    switch.griffleiste:
+      state: 'off'
+    switch.kuechenspots:
+      state: 'off'
+    switch.leseecke:
+      state: 'off'
+    switch.oberschrank:
+      state: 'off'
+    switch.stehlampe:
+      state: 'off'
+    switch.insel:
+      state: 'off'
+  icon: mdi:power
+  metadata:
+    light.esstisch:
+      entity_only: true
+    media_player.stefans_echo_dot:
+      entity_only: true
+    switch.esszimmerspots:
+      entity_only: true
+    switch.griffleiste:
+      entity_only: true
+    switch.kuechenspots:
+      entity_only: true
+    switch.leseecke:
+      entity_only: true
+    switch.oberschrank:
+      entity_only: true
+    switch.stehlampe:
+      entity_only: true
+    switch.insel:
+      entity_only: true
+- id: kochen
+  name: Kochen
+  entities:
+    switch.griffleiste:
+      state: 'on'
+    switch.oberschrank:
+      state: 'on'
+  icon: mdi:pot-steam
+  metadata:
+    switch.griffleiste:
+      entity_only: true
+    switch.oberschrank:
+      entity_only: true
+- id: abendessen
+  name: Abendessen
+  entities:
+    light.esstisch:
+      brightness: 102
+      state: 'on'
+    switch.griffleiste:
+      state: 'on'
+    switch.oberschrank:
+      state: 'on'
+  icon: mdi:silverware-fork-knife
+  metadata:
+    light.esstisch:
+      entity_only: true
+    switch.griffleiste:
+      entity_only: true
+    switch.oberschrank:
+      entity_only: true

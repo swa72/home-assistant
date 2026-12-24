@@ -687,19 +687,19 @@ alexa_doorbell_2:
 hecken_waessern:
   alias: Hecken waessern
   sequence:
-  - service: switch.turn_on
-    data: {}
+  - data: {}
     target:
-      entity_id: switch.shellys_garage_grossehecke
+      entity_id: switch.grosse_hecke
+    action: switch.turn_on
   - delay:
       hours: 1
       minutes: 5
       seconds: 0
       milliseconds: 0
-  - service: switch.turn_on
-    data: {}
+  - data: {}
     target:
       entity_id: switch.hecke
+    action: switch.turn_on
   mode: single
 announce_via_cloud:
   alias: Announce via Cloud

@@ -58,7 +58,7 @@
     id: hell
     to: 'off'
     trigger: state
-  - entity_id: switch.licht_windfang
+  - entity_id: switch.windfang
     for:
       seconds: 30
     from: unavailable
@@ -81,15 +81,15 @@
           - action: switch.turn_on
             continue_on_error: true
             target:
-              entity_id: switch.licht_windfang
+              entity_id: switch.windfang
           - timeout:
               seconds: 30
-            wait_template: '{{ is_state(''switch.licht_windfang'', ''on'') }}'
+            wait_template: '{{ is_state(''switch.windfang'', ''on'') }}'
           until:
           - condition: or
             conditions:
             - condition: state
-              entity_id: switch.licht_windfang
+              entity_id: switch.windfang
               state: 'on'
             - condition: template
               value_template: '{{ repeat.index >= 20 }}'
@@ -97,7 +97,7 @@
         - condition: not
           conditions:
           - condition: state
-            entity_id: switch.licht_windfang
+            entity_id: switch.windfang
             state: 'on'
         then:
         - action: persistent_notification.create
@@ -118,15 +118,15 @@
           - action: switch.turn_off
             continue_on_error: true
             target:
-              entity_id: switch.licht_windfang
+              entity_id: switch.windfang
           - timeout:
               seconds: 30
-            wait_template: '{{ is_state(''switch.licht_windfang'', ''off'') }}'
+            wait_template: '{{ is_state(''switch.windfang'', ''off'') }}'
           until:
           - condition: or
             conditions:
             - condition: state
-              entity_id: switch.licht_windfang
+              entity_id: switch.windfang
               state: 'off'
             - condition: template
               value_template: '{{ repeat.index >= 20 }}'
@@ -134,7 +134,7 @@
         - condition: not
           conditions:
           - condition: state
-            entity_id: switch.licht_windfang
+            entity_id: switch.windfang
             state: 'off'
         then:
         - action: persistent_notification.create
@@ -188,7 +188,7 @@
     path: Sbyx/notify-or-do-something-when-an-appliance-like-a-dishwasher-or-washing-machine-finishes.yaml
     input:
       finishing_hysteresis: 5
-      power_sensor: sensor.shellys_wama_power
+      power_sensor: sensor.waschmaschine_power
       starting_threshold: '100'
       starting_hysteresis: '3'
       finishing_threshold: '40'
@@ -231,19 +231,19 @@
 - id: '1612709996219'
   alias: Notify, wenn Garage zu lange offen ist
   description: ''
-  trigger:
+  triggers:
   - platform: state
-    entity_id: binary_sensor.shelly1_garage_input
+    entity_id: binary_sensor.garagentor_input
     to: 'off'
     for: 00:30:00
     id: garage1
   - platform: state
-    entity_id: binary_sensor.shelly1_garage_input
+    entity_id: binary_sensor.garagentor_input
     to: 'off'
     for: 00:45:00
     id: garage2
-  condition: []
-  action:
+  conditions: []
+  actions:
   - choose:
     - conditions:
       - condition: or
@@ -253,10 +253,10 @@
         - condition: trigger
           id: garage2
       sequence:
-      - service: script.notify_people_who_are_present
-        data:
+      - data:
           title: Hinweis
           message: Garagentor ist (zu lange) offen
+        action: script.notify_people_who_are_present
     default: []
   mode: single
 - id: '1612710199273'
@@ -344,16 +344,6 @@
     entity_id: 2888496a1d1451293f1def92106ef567
     domain: switch
   mode: single
-- id: '1626027211313'
-  alias: 'Notify Stefan, wenn major shelly und esp devices nicht verfügbar sind '
-  description: ''
-  use_blueprint:
-    path: bfranke1973/device_connectivity_notification.yaml
-    input:
-      message: ' Hint: network connection lost for devices: {{ disconnected_servers
-        }} '
-      notify_device: fb01246b7faea05d42d7df1ff8e71a1b
-      server_group: group.servers
 - id: '1631904142960'
   alias: Advanced Heating Monitor_
   description: Sends message to Stefan if heating shows non-regular codes,  checks
@@ -412,9 +402,9 @@
 - id: '1632543105220'
   alias: Power Save bei Waschmaschine
   description: ''
-  trigger:
+  triggers:
   - platform: numeric_state
-    entity_id: sensor.shellys_wama_power
+    entity_id: sensor.waschmaschine_power
     below: '4'
     above: '0'
     for:
@@ -422,25 +412,25 @@
       minutes: 0
       seconds: 0
       milliseconds: 0
-  condition: []
-  action:
-  - service: script.notify_people_who_are_present
-    data:
+  conditions: []
+  actions:
+  - data:
       title: Hinweis
       message: Waschmaschine ist noch an.
+    action: script.notify_people_who_are_present
   - delay:
       hours: 1
       minutes: 0
       seconds: 0
       milliseconds: 0
   - condition: numeric_state
-    entity_id: sensor.shellys_wama_power
+    entity_id: sensor.waschmaschine_power
     above: '0'
     below: '4'
-  - service: script.notify_people_who_are_present
-    data:
+  - data:
       title: Hinweis
       message: Waschmaschine ist noch immer an.
+    action: script.notify_people_who_are_present
   mode: single
 - id: '1633366928831'
   alias: Fake test automation
@@ -740,7 +730,7 @@
         state: home
       sequence:
       - target:
-          entity_id: switch.shellyp_dg_stefan_tisch
+          entity_id: switch.schreibtisch
         data: {}
         action: switch.turn_on
     - conditions:
@@ -755,7 +745,7 @@
         state: 'off'
       sequence:
       - target:
-          entity_id: switch.shellyp_dg_stefan_tisch
+          entity_id: switch.schreibtisch
         data: {}
         action: switch.turn_off
     default: []
@@ -1710,10 +1700,10 @@
 - id: '1687710708216'
   alias: Irrigation Notification
   description: ''
-  trigger:
+  triggers:
   - platform: state
     entity_id:
-    - switch.shellys_garage_grossehecke
+    - switch.grosse_hecke
     from: 'on'
     to: 'off'
   - platform: state
@@ -1723,15 +1713,15 @@
     to: 'off'
   - platform: state
     entity_id:
-    - switch.rasen
+    - switch.rasenvorne
     from: 'on'
     to: 'off'
-  condition: []
-  action:
-  - service: notify.persistent_notification
-    data:
+  conditions: []
+  actions:
+  - data:
       message: N/A
       title: 'Bewässerung beendet: {{ trigger.entity_id }}'
+    action: notify.persistent_notification
   mode: single
 - id: '1689592142929'
   alias: Notify Stefan of meter problem
@@ -1810,12 +1800,12 @@
 - id: '1694323173424'
   alias: Kalender Schreibtisch AusAus
   description: Turns off at 2200
-  trigger:
+  triggers:
   - platform: time
     at: '22:00'
     id: ausaus
-  condition: []
-  action:
+  conditions: []
+  actions:
   - choose:
     - conditions:
       - condition: trigger
@@ -1824,10 +1814,10 @@
         entity_id: binary_sensor.stefan_working_in_office
         state: 'off'
       sequence:
-      - service: switch.turn_off
-        target:
-          entity_id: switch.shellyp_dg_stefan_tisch
+      - target:
+          entity_id: switch.schreibtisch
         data: {}
+        action: switch.turn_off
     default: []
   mode: single
 - id: '1702141770373'
@@ -2059,7 +2049,7 @@
     - metadata: {}
       data: {}
       target:
-        entity_id: switch.shellyp_dg_stefan_tisch
+        entity_id: switch.schreibtisch
       action: switch.turn_off
   - if:
     - condition: state
@@ -2273,7 +2263,7 @@
   - metadata: {}
     data: {}
     target:
-      entity_id: switch.rasen_2
+      entity_id: switch.rasenhinten
     action: switch.turn_on
   - delay:
       hours: 0
@@ -2283,7 +2273,7 @@
   - metadata: {}
     data: {}
     target:
-      entity_id: switch.rasen_2
+      entity_id: switch.rasenhinten
     action: switch.turn_off
   mode: single
 - id: '1718557478444'
@@ -2574,7 +2564,7 @@
     path: Sbyx/notify-or-do-something-when-an-appliance-like-a-dishwasher-or-washing-machine-finishes.yaml
     input:
       finishing_hysteresis: 10
-      power_sensor: sensor.shellys_dryer_power
+      power_sensor: sensor.trockner_power
       starting_threshold: 600
       starting_hysteresis: 3
       finishing_threshold: 400
@@ -2737,14 +2727,14 @@
       seconds: 0
   conditions:
   - condition: state
-    entity_id: switch.shellyp_dg_stefan_tisch
+    entity_id: switch.schreibtisch
     state: 'on'
   actions:
   - action: switch.turn_off
     metadata: {}
     data: {}
     target:
-      entity_id: switch.shellyp_dg_stefan_tisch
+      entity_id: switch.schreibtisch
   - action: notify.persistent_notification
     metadata: {}
     data:
@@ -2761,12 +2751,12 @@
     above: 22
   conditions:
   - condition: state
-    entity_id: switch.shellys_heizluefter
+    entity_id: switch.heizluefter
     state: 'on'
   actions:
   - action: switch.turn_off
     target:
-      entity_id: switch.shellys_heizluefter
+      entity_id: switch.heizluefter
     data: {}
   mode: single
 - id: '1734507975261'
@@ -2978,26 +2968,6 @@
     data:
       hvac_mode: cool
     action: climate.set_hvac_mode
-- id: '1753334827157'
-  alias: Notify Stefan if Tesla BLE is no longer online
-  description: ''
-  triggers:
-  - trigger: state
-    entity_id:
-    - binary_sensor.teslable
-    from: 'on'
-    to:
-  conditions:
-  - condition: time
-    after: 07:30:00
-    before: '22:00:00'
-    enabled: false
-  actions:
-  - action: script.notify_stefan
-    data:
-      title: Hinweis
-      message: Tesla BLE no longer online.
-  mode: single
 - id: '1756048483080'
   alias: Turn on dehumidifier in EVCC
   description: ''
@@ -3226,7 +3196,7 @@
   - metadata: {}
     data: {}
     target:
-      entity_id: switch.rasen
+      entity_id: switch.rasenvorne
     action: switch.turn_on
   - delay:
       hours: 0
@@ -3236,7 +3206,7 @@
   - metadata: {}
     data: {}
     target:
-      entity_id: switch.rasen
+      entity_id: switch.rasenvorne
     action: switch.turn_off
   mode: single
 - id: '1790068870417'
@@ -4161,12 +4131,12 @@
     entity_id: device_tracker.t14
     state: fritz-repeater-DG
   - condition: state
-    entity_id: switch.shellyp_dg_stefan_tisch
+    entity_id: switch.schreibtisch
     state: 'off'
   actions:
   - action: switch.turn_on
     target:
-      entity_id: switch.shellyp_dg_stefan_tisch
+      entity_id: switch.schreibtisch
   max_exceeded: silent
   mode: single
 - id: '1797969948194'

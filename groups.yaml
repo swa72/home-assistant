@@ -65,29 +65,15 @@ oeffnungen:
   entities:
     - group.fenster
     - group.tueren
-
-servers:
-  name: all major esp and shelly devices
-  all: true
-  entities:
-    - binary_sensor.emsesp
-    - binary_sensor.gas
-    - binary_sensor.roofac
-    - binary_sensor.sleepac
-    - binary_sensor.shelly1_garage
-    - binary_sensor.shelly25_garage
-    - binary_sensor.shellys_keller_pumpe_treppe
-#    - binary_sensor.shellys_poolpump
-    - binary_sensor.shellys_wama
 #
 #
 #
 einfahrt:
   name: Lichtschalter in Einfahrt
   entities:
-    - switch.licht_aussen
-    - switch.eg_flur_licht
-    - switch.shelly25_garage_channel_2
+    - switch.aussenlicht
+    - switch.flur
+    - switch.lichteinfahrt
 #
 # all temp sensors
 #
@@ -110,6 +96,6 @@ tempsensors:
 Eltern-Schlafzimmer:
   name: Eltern-Schlafzimmer
   entities:
-    - cover.shelly25_og_schlafli
-    - cover.shelly25_og_schlafre
-    - cover.shelly25_og_elternbad
+    - cover.rollladen_elternschlaf_links
+    - cover.rollladen_elternschlaf_rechts
+    - cover.rollladen_elternbad
