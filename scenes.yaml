@@ -134,11 +134,15 @@
       state: 'on'
     switch.oberschrank:
       state: 'on'
+    switch.insel:
+      state: 'on'
   icon: mdi:pot-steam
   metadata:
     switch.griffleiste:
       entity_only: true
     switch.oberschrank:
+      entity_only: true
+    switch.insel:
       entity_only: true
 - id: abendessen
   name: Abendessen
@@ -150,6 +154,8 @@
       state: 'on'
     switch.oberschrank:
       state: 'on'
+    switch.insel:
+      state: 'on'
   icon: mdi:silverware-fork-knife
   metadata:
     light.esstisch:
@@ -157,4 +163,6 @@
     switch.griffleiste:
       entity_only: true
     switch.oberschrank:
+      entity_only: true
+    switch.insel:
       entity_only: true
