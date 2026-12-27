@@ -872,13 +872,14 @@
   mode: restart
 - id: '1640796447418'
   alias: Heizung KidsKlein Zeitplan
-  description: 'Kompletter Heizplan, ersetzt den tado-Zeitplan. Täglich 4:30 Uhr 22
+  description: Kompletter Heizplan, ersetzt den tado-Zeitplan. Täglich 4:30 Uhr 22
     °C (Vorheizen für 7 Uhr), Mo-Fr 7:05 Uhr 20 °C und 12 Uhr wieder 22 °C, täglich
-    20 Uhr 17 °C (Test ab 21.12.2026: Raum ist nachts ca. 2 °C wärmer als die Thermostatanzeige,
-    vorher 19 °C). Temperaturen stehen in der ersten Aktion (soll). Nach dem Schalten
-    wird alle 10 Minuten geprüft, ob der Wert übernommen wurde, sonst neu gesendet
-    (max. 1 Stunde), danach Meldung an die Eltern. In der tado-App muss die manuelle
-    Steuerung auf „Bis du den Zeitplan fortsetzt“ stehen.'
+    20 Uhr 19 °C. Seit 26.12.2026 über Better Thermostat KidsKlein (Raumsensor Multi
+    Sensor OG KidsKlein), daher echte Raumtemperaturen; nachts 19 °C ersetzt die früheren
+    17 °C am Thermostat. Temperaturen stehen in der ersten Aktion (soll). Nach dem
+    Schalten wird alle 10 Minuten geprüft, ob Better Thermostat den Wert übernommen
+    hat, sonst neu gesendet (max. 1 Stunde), danach Meldung an die Eltern. In der
+    tado-App muss die manuelle Steuerung auf „Bis du den Zeitplan fortsetzt“ stehen.
   triggers:
   - at: 04:30:00
     id: morgens
@@ -908,7 +909,7 @@
       - fri
   actions:
   - variables:
-      soll: '{{ {''morgens'': 22, ''absenken'': 20, ''mittags'': 22, ''nachts'': 17}.get(trigger.id
+      soll: '{{ {''morgens'': 22, ''absenken'': 20, ''mittags'': 22, ''nachts'': 19}.get(trigger.id
         | default('''')) }}'
   - condition: template
     value_template: '{{ soll is number }}'
@@ -919,18 +920,18 @@
         data:
           temperature: '{{ soll }}'
         target:
-          entity_id: climate.kidsklein_lokal
+          entity_id: climate.better_thermostat_kidsklein
       - delay:
           minutes: 10
         note: Geht der Befehl per Funk verloren, springt die Anzeige erst nach einigen
           Minuten zurück.
       until:
       - condition: template
-        value_template: '{{ state_attr(''climate.kidsklein_lokal'', ''temperature'')
+        value_template: '{{ state_attr(''climate.better_thermostat_kidsklein'', ''temperature'')
           | float(0) == soll or repeat.index >= 6 }}'
   - if:
     - condition: template
-      value_template: '{{ state_attr(''climate.kidsklein_lokal'', ''temperature'')
+      value_template: '{{ state_attr(''climate.better_thermostat_kidsklein'', ''temperature'')
         | float(0) != soll }}'
     then:
     - variables:
