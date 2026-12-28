@@ -107,6 +107,8 @@
       state: 'off'
     switch.insel:
       state: 'off'
+    switch.eg_wohnzimmer_theframelan_power:
+      state: 'off'
   icon: mdi:power
   metadata:
     light.esstisch:
@@ -126,6 +128,8 @@
     switch.stehlampe:
       entity_only: true
     switch.insel:
+      entity_only: true
+    switch.eg_wohnzimmer_theframelan_power:
       entity_only: true
 - id: kochen
   name: Kochen
