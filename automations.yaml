@@ -4103,3 +4103,21 @@
     target:
       entity_id: number.thermostat_hc2_selected_room_temperature
   mode: single
+- id: '1798620188390'
+  alias: Fernseher Internet nachts aus
+  description: Sperrt täglich um 02:00 Uhr den Internetzugang (LAN und WLAN) von MagentaTV-Box
+    und The Frame. Wieder einschalten von Hand im Dashboard.
+  triggers:
+  - at: 02:00:00
+    trigger: time
+  conditions: []
+  actions:
+  - action: switch.turn_off
+    alias: LAN- und WLAN-Zugang beider Fernseher sperren
+    target:
+      entity_id:
+      - switch.magentaone_internet_access
+      - switch.magentaone_wlan_internet_access
+      - switch.theframelan_internet_access
+      - switch.theframewlan_internet_access
+  mode: single
